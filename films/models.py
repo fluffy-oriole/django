@@ -117,3 +117,12 @@ class Collection(models.Model):
     class Meta:
         verbose_name = "Коллекция фильмов"
         verbose_name_plural = "Коллекции фильмов"
+
+
+class Purchase(models.Model):
+    collection = models.ForeignKey("Collection", on_delete=models.CASCADE, null=True)
+    user = models.ForeignKey("auth.User", verbose_name="Пользователь", on_delete=models.CASCADE, null=True)
+
+    class Meta:
+        verbose_name = "Покупка"
+        verbose_name_plural = "Покупки"

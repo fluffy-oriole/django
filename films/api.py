@@ -1,8 +1,8 @@
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 from rest_framework import serializers, mixins
-from films.models import Collection, Director, Film, FilmImages, Genre, Review, Actor, Profile
-from films.serializers import DirectorSerializer, FilmImagesSerializer, FilmSerializer, GenreSerializer, ReviewSerializer, ActorSerializer, CollectionSerializer, ProfileSerializer
+from films.models import Collection, Director, Film, FilmImages, Genre, Purchase, Review, Actor, Profile
+from films.serializers import DirectorSerializer, FilmImagesSerializer, FilmSerializer, GenreSerializer, PurchaseSerializer, ReviewSerializer, ActorSerializer, CollectionSerializer, ProfileSerializer
 from django.contrib.auth.models import User
 from django.contrib.auth import logout as django_logout
 from django.contrib.auth import login as django_login
@@ -26,7 +26,7 @@ class FilmsViewset(
                 GenericViewSet):
     queryset = Film.objects.all()
     serializer_class = FilmSerializer
-    permission_classes = [TotpRequires]
+    # permission_classes = [TotpRequires]
 
     def get_queryset(self):
         qs = super().get_queryset()
@@ -376,3 +376,26 @@ class FilmsImagesViewset(
                 GenericViewSet):
     queryset = FilmImages.objects.all()
     serializer_class = FilmImagesSerializer
+
+class PurchasesViewset(
+                mixins.ListModelMixin,
+                mixins.CreateModelMixin,
+                mixins.UpdateModelMixin,
+                mixins.RetrieveModelMixin,
+                mixins.DestroyModelMixin,
+                GenericViewSet):
+    queryset = Purchase.objects.all()
+    serializer_class = PurchaseSerializer
+
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        if (self.request.user):
+            if self.request.user.is_superuser:
+                user_id = self.request.query_params.get('userId')
+                if user_id:
+                    return qs.filter(user_id=user_id)
+                else:
+                    return qs
+            else:
+                return qs.filter(user=self.request.user)

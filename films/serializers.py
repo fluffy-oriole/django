@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from films.models import Actor, Collection, Director, Film, FilmImages, Genre, Review, Profile
+from films.models import Actor, Collection, Director, Film, FilmImages, Genre, Purchase, Review, Profile
 
 
 class GenreSerializer(serializers.ModelSerializer):
@@ -86,3 +86,8 @@ class FilmSerializer(serializers.ModelSerializer):
     class Meta:
         model = Film
         fields =  "__all__"
+
+class PurchaseSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Purchase
+        fields = "__all__"
