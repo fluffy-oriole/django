@@ -116,6 +116,14 @@ async function onUpdateCollection() {
 async function onFilterChange() {
     fetchCollections()
 }
+
+
+async function onBuyCollectionClick(collection) {
+    await axios.post(`/api/purchase/`, {
+        collection: collection.id,
+    });
+    console.log("Покупка")
+}
 </script>
 
 <template>
@@ -291,6 +299,13 @@ async function onFilterChange() {
             </div>
 
             <button
+                class="btn btn-primary"
+                @click="onBuyCollectionClick(collection)"
+            >
+                <i class="bi bi-bag"></i>
+            </button>
+
+            <button
                 class="btn btn-success"
                 data-bs-toggle="modal"
                 data-bs-target="#editCollectionModal"
@@ -339,7 +354,7 @@ async function onFilterChange() {
     border: 1px solid;
     border-radius: 8px;
     display: grid;
-    grid-template-columns: 1fr auto auto;
+    grid-template-columns: 1fr auto auto auto;
     align-content: center;
     align-items: center;
     gap: 16px;
