@@ -12,6 +12,7 @@ class Profile(models.Model):
 
     user = models.OneToOneField('auth.User', on_delete=models.CASCADE, null=True, blank=True)
     role = models.IntegerField("Роль", choices=Role, default=Role.undefined)
+    totp_key = models.TextField("TOTP ключа", null=True, blank=True)
 
     class Meta:
             verbose_name = "Профиль пользователя"

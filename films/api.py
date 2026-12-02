@@ -12,6 +12,9 @@ from rest_framework.decorators import action
 from django.db.models import Count, Avg, Min, Max
 from django.db.models.functions import ExtractYear
 from openpyxl import Workbook
+import pyotp
+from films.permissions import TotpRequires
+from datetime import datetime, timedelta
 
 
 class FilmsViewset(
@@ -23,6 +26,7 @@ class FilmsViewset(
                 GenericViewSet):
     queryset = Film.objects.all()
     serializer_class = FilmSerializer
+    permission_classes = [TotpRequires]
 
     def get_queryset(self):
         qs = super().get_queryset()
@@ -262,7 +266,7 @@ class CollectionsViewset(
         max = serializers.FloatField()
         min = serializers.FloatField()
 
-    @action(detail=False, url_path='stats', methods=['GET'])
+    @action(detail=False, url_path='stats', methods=['GET'])    
     def get_stats(self, *args, **kwargs):
         stats = Collection.objects.aggregate(
             count=Count('id'),
@@ -293,6 +297,37 @@ class ProfileViewSet(mixins.ListModelMixin,
     
     queryset = Profile.objects.all()
     serializer_class = ProfileSerializer
+
+    @action(detail=False, url_path='refresh-totp', methods=['POST'])
+    def refresh_totp(self, *args, **kwargs): 
+        random_str = pyotp.random_base32()
+        k = pyotp.TOTP(random_str)
+        self.request.user.profile.totp_key = random_str
+        self.request.user.profile.save()
+
+
+        url = k.provisioning_uri(name=self.request.user.username, issuer_name="FilmsViewer")
+        return Response(data={
+            "url": url
+        })
+
+    @action(detail=False, url_path='validate-totp', methods=['POST'])
+    def validate_totp(self, *args, **kwargs):
+        class InnerSerializer(serializers.Serializer):
+            key = serializers.CharField()
+
+        serializer = InnerSerializer(data=self.request.data)
+        serializer.is_valid()
+
+
+        k = pyotp.TOTP(self.request.user.profile.totp_key)
+
+        if k.verify(serializer.validated_data['key']):
+            self.request.session['totp_activated'] = True
+            self.request.session['totp_timeout'] = datetime.now() + datetime.timedelta(seconds=30)
+            return Response(data={"status": "ok"})
+        self.request.session['totp_activated'] = False
+        return Response(data={"status": "restricted"})
 
 
     @action(detail=False, url_path='me', methods=['GET'])
