@@ -46,6 +46,9 @@ async function onLogoutButtonClick() {
             <li class="nav-item">
                 <router-link class="nav-link" to="/totp">TOTP</router-link>
             </li>
+            <li class="nav-item">
+                <router-link class="nav-link" to="/my-collections">Мои коллекции</router-link>
+            </li>
         </ul>
         <div role="search">
             Авторизован ли: {{ user_name }}

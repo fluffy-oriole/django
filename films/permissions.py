@@ -1,5 +1,5 @@
 from rest_framework.permissions import BasePermission
-from datetime import datetime
+from datetime import datetime, timedelta
 
 class TotpRequires(BasePermission):
     message = "Необходимо пройти двухфакторную аутентификацию"

@@ -8,6 +8,7 @@ import ReviewView from '@/views/ReviewView.vue'
 import MainPage from '@/views/MainPage.vue'
 import LoginPage from '@/views/LoginPage.vue'
 import TOTPPage from '@/views/TOTPPage.vue'
+import MyCollectionsView from '@/views/MyCollections.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -48,6 +49,10 @@ const router = createRouter({
     {
       path: '/totp',
       component: TOTPPage
+    },
+    {
+      path: '/my-collections',
+      component: MyCollectionsView
     },
   ],
 })

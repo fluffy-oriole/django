@@ -1,4 +1,3 @@
-```vue
 <script setup>
 import { ref, computed, onBeforeMount } from 'vue';
 import Cookies from 'js-cookie';
@@ -9,6 +8,8 @@ const films = ref([]);
 const loading = ref(false);
 const collectionToAdd = ref({ films: [] });
 const collectionToEdit = ref({ films: [] });
+
+const purchases = ref([]);
 
 const users = ref([]);
 const userIdTofilter = ref();
@@ -34,12 +35,24 @@ const pagesCount = computed(() => {
 
 async function fetchCollections() {
     loading.value = true;
-    try {
-        const r = await axios.get('/api/collections/', { params: { userId: userIdTofilter.value } });
-        collections.value = r.data;
-    } finally {
-        loading.value = false;
+    const r = await axios.get('/api/collections/', { params: { userId: userIdTofilter.value } });
+    collections.value = r.data;
+    loading.value = false;
+}
+
+async function fetchPurchases() {
+    loading.value = true;
+    const r = await axios.get('/api/purchase/');
+    loading.value = false;
+}
+
+function isPurchased(collection) {
+    for (let purchase of purchases.value) {
+        if (purchase.collection === collection.id) {
+            return true;
+        }
     }
+    return false;
 }
 
 async function fetchFilms() {
@@ -67,7 +80,8 @@ async function onLoadClick() {
         fetchCollections(),
         fetchFilms(),
         fetchUsers(),
-        fetchStats()
+        fetchStats(),
+        fetchPurchases(),
     ]);
 }
 
@@ -119,11 +133,13 @@ async function onFilterChange() {
 
 
 async function onBuyCollectionClick(collection) {
-    await axios.post(`/api/purchase/`, {
+    const r = await axios.post(`/api/purchase/`, {
         collection: collection.id,
     });
-    console.log("Покупка")
+    console.log(r.data);
+    fetchPurchases();
 }
+
 </script>
 
 <template>
@@ -299,6 +315,7 @@ async function onBuyCollectionClick(collection) {
             </div>
 
             <button
+                v-if="!isPurchased(collection)"
                 class="btn btn-primary"
                 @click="onBuyCollectionClick(collection)"
             >
@@ -354,10 +371,9 @@ async function onBuyCollectionClick(collection) {
     border: 1px solid;
     border-radius: 8px;
     display: grid;
-    grid-template-columns: 1fr auto auto auto;
+    grid-template-columns: 20fr 1fr 1fr 1fr;
     align-content: center;
     align-items: center;
     gap: 16px;
 }
 </style>
-```

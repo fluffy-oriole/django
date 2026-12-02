@@ -312,19 +312,18 @@ class ProfileViewSet(mixins.ListModelMixin,
         })
 
     @action(detail=False, url_path='validate-totp', methods=['POST'])
-    def validate_totp(self, *args, **kwargs):
+    def validate_totp(self, request,*args, **kwargs):
         class InnerSerializer(serializers.Serializer):
             key = serializers.CharField()
 
         serializer = InnerSerializer(data=self.request.data)
         serializer.is_valid()
 
-
-        k = pyotp.TOTP(self.request.user.profile.totp_key)
+        k = pyotp.totp.TOTP(self.request.user.profile.totp_key)
 
         if k.verify(serializer.validated_data['key']):
             self.request.session['totp_activated'] = True
-            self.request.session['totp_timeout'] = datetime.now() + datetime.timedelta(seconds=30)
+            self.request.session['totp_timeout'] = datetime.now() + timedelta(minutes=1)
             return Response(data={"status": "ok"})
         self.request.session['totp_activated'] = False
         return Response(data={"status": "restricted"})
@@ -388,7 +387,9 @@ class PurchasesViewset(
     serializer_class = PurchaseSerializer
 
     def perform_create(self, serializer):
-        serializer.save(user=self.request.user)
+        if (self.request.user.is_authenticated):
+            if (TotpRequires().has_permission(self.request, self)):
+                serializer.save(user=self.request.user)
 
 
     def get_queryset(self):
