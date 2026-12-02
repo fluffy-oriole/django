@@ -23,7 +23,7 @@ def on_user_create(sender, instance, created, *args, **kwargs):
         Profile.objects.create(user=instance)
 
 
-class Film(models.Model):
+class  Film(models.Model):
     name = models.TextField("Название")
     description = models.TextField("Описание")
     rating = models.FloatField("Рейтинг")

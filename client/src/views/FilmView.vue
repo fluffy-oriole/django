@@ -234,6 +234,24 @@ async function onFilterChange() {
     fetchFilms()
 }
 
+async function onFilmsGenerateExel() {
+    const r = await axios.get('/api/films/exel/', {
+        responseType: 'blob'
+    });
+
+    const url = window.URL.createObjectURL(new Blob([r.data]));
+    const link = document.createElement('a');
+
+    link.href = url;
+    link.setAttribute('download', 'films.xlsx');
+
+    document.body.appendChild(link);
+    link.click();
+
+    link.remove();
+    window.URL.revokeObjectURL(url);
+}
+
 </script>
 <template>
     <div class="modal fade" id="editFilmModal" tabindex="-1">
@@ -466,7 +484,8 @@ async function onFilterChange() {
             <div>Минимальный рейтинг: {{ minRatingOfFilms }}</div>
         </div>
         
-        <strong><div>Фильмы</div></strong>
+        <strong><div class="mb-3">Фильмы</div></strong>
+        <button class="btn btn-dark mb-3" @click="onFilmsGenerateExel()" >Сохранить фильмы в exel</button>
         <div class="row">
             <select class="form-select" v-model="userIdTofilter" @change="onFilterChange">
                 <option :value="null">Все пользователи</option>

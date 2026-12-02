@@ -7,9 +7,11 @@ from django.contrib.auth.models import User
 from django.contrib.auth import logout as django_logout
 from django.contrib.auth import login as django_login
 from django.contrib.auth import authenticate
+from django.http import HttpResponse
 from rest_framework.decorators import action
 from django.db.models import Count, Avg, Min, Max
 from django.db.models.functions import ExtractYear
+from openpyxl import Workbook
 
 
 class FilmsViewset(
@@ -41,6 +43,23 @@ class FilmsViewset(
         max = serializers.IntegerField()
         min = serializers.IntegerField()
         
+
+    @action(detail=False, url_path='exel', methods=['GET'])
+    def get_exel(self, *args, **kwargs):
+        wb = Workbook()
+        ws = wb.active
+        ws.append(['Название', 'Описание', 'Рейтинг', 'Жанр', 'Режиссеры', 'Актеры'])
+        for film in self.queryset:
+            directors = ', '.join([director.name for director in film.directors.all()])
+            actors = ', '.join([actor.name for actor in film.actors.all()])
+            ws.append([film.name, film.description, film.rating, film.genre.name, directors, actors])
+
+        response = HttpResponse(
+            content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        )
+        response['Content-Disposition'] = 'attachment; filename="films.xlsx"'
+        wb.save(response)
+        return response
 
     @action(detail=False, url_path='stats', methods=['GET'])
     def get_stats(self, *args, **kwargs):
