@@ -7,8 +7,6 @@ const props = defineProps({
 
 </script>
 <template>
-    <div class="container">
-        <div class="show-block">
             <router-link v-for="film in filmsList" :key="film.id" class="container" :to="`/films/${film.id}`">
                 <div class="show-block">
                     {{ film.name }}
@@ -23,9 +21,7 @@ const props = defineProps({
                         <i class="bi bi-x"></i>
                     </button>
                 </div>
-            </router-link>
-        </div>
-    </div>
+        </router-link>
 </template>
 <style>
 .show-block {

@@ -2,6 +2,7 @@
 import { ref, onBeforeMount, computed } from 'vue';
 import Cookies from 'js-cookie';
 import axios from "axios";
+import FilmCard from '@/components/FilmCard.vue';
 
 
 const loading = ref(false);
@@ -492,22 +493,10 @@ async function onFilmsGenerateExel() {
                 <option :value="user.id" v-for="user in users">{{ user.username }}</option>
             </select>
         </div>
+
+        <FilmCard :films-list="filteredFilms" />
         
-        <router-link v-for="film in filteredFilms" :key="film.id" class="container" :to="`/films/${film.id}`">
-            <div class="show-block">
-                {{ film.name }}
-                <div v-show="film.picture" data-bs-toggle="modal" data-bs-target="#showPictureModal" @click="showPictureModalChange(film.picture)">
-                    <img :src="film.picture" style="max-height: 60px;">
-                </div>
-                <button class="btn btn-success" @click="onFilmEditClick(film)" data-bs-toggle="modal" data-bs-target="#editFilmModal">
-                    <i class="bi bi-pen-fill"></i>
-                </button>
-                
-                <button class="btn btn-danger" @click="onRemoveFilm(film)">
-                    <i class="bi bi-x"></i>
-                </button>
-            </div>
-        </router-link>
+    
         <nav aria-label="Page navigation example">
             <ul class="pagination justify-content-center">
                 <div v-if="page - 1 > 0">

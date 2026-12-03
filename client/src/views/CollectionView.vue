@@ -3,6 +3,7 @@ import { ref, computed, onBeforeMount } from 'vue';
 import Cookies from 'js-cookie';
 import axios from 'axios';
 
+
 const collections = ref([]);
 const films = ref([]);
 const loading = ref(false);
