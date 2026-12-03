@@ -493,7 +493,7 @@ async function onFilmsGenerateExel() {
             </select>
         </div>
         
-        <div v-for="film in filteredFilms" :key="film.id" class="container" >
+        <router-link v-for="film in filteredFilms" :key="film.id" class="container" :to="`/films/${film.id}`">
             <div class="show-block">
                 {{ film.name }}
                 <div v-show="film.picture" data-bs-toggle="modal" data-bs-target="#showPictureModal" @click="showPictureModalChange(film.picture)">
@@ -507,28 +507,7 @@ async function onFilmsGenerateExel() {
                     <i class="bi bi-x"></i>
                 </button>
             </div>
-            <div style="width: 500px;">
-                <div :id="`carouselExample${film.id}`" class="carousel slide">
-                    <div class="carousel-inner">
-                        <div class="carousel-item active">
-                            <img class="d-block w-100" :src="film.images?.[0]?.image" :key="film.images?.[0]?.id">
-                        </div>
-                        
-                        <div data-bs-toggle="modal"  class="carousel-item" v-for="img in film.images.slice(1)" :key="img.id">
-                            <img class="d-block w-100" :src="img.image">
-                        </div>
-                    </div>
-                    <button class="carousel-control-prev" type="button" :data-bs-target="`#carouselExample${film.id}`" data-bs-slide="prev">
-                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                        <span class="visually-hidden">Previous</span>
-                    </button>
-                    <button class="carousel-control-next" type="button" :data-bs-target="`#carouselExample${film.id}`" data-bs-slide="next">
-                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                        <span class="visually-hidden">Next</span>
-                    </button>
-                </div>
-            </div>
-        </div>
+        </router-link>
         <nav aria-label="Page navigation example">
             <ul class="pagination justify-content-center">
                 <div v-if="page - 1 > 0">
