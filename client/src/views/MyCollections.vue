@@ -46,10 +46,8 @@ onBeforeMount(() => {
 });
 
 async function onLoadClick() {
-    await Promise.all([
-        fetchPurchases(),
-        fetchCollections(),
-    ]);
+    await fetchPurchases();
+    await fetchCollections();
 }
 
 </script>

@@ -9,6 +9,7 @@ import MainPage from '@/views/MainPage.vue'
 import LoginPage from '@/views/LoginPage.vue'
 import TOTPPage from '@/views/TOTPPage.vue'
 import MyCollectionsView from '@/views/MyCollections.vue'
+import FilmPage from '@/views/FilmPage.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -53,6 +54,10 @@ const router = createRouter({
     {
       path: '/my-collections',
       component: MyCollectionsView
+    },
+    {
+      path: '/films/:id',
+      component: FilmPage
     },
   ],
 })
