@@ -45,6 +45,7 @@ async function fetchPurchases() {
     loading.value = true;
     const r = await axios.get('/api/purchase/');
     loading.value = false;
+    purchases.value = r.data;
 }
 
 function isPurchased(collection) {
