@@ -301,7 +301,7 @@ async function onBuyCollectionClick(collection) {
             </select>
         </div>
 
-        <div v-for="collection in filteredCollections" :key="collection.id" class="show-block">
+        <router-link :to="`/collections/${collection.id}`" v-for="collection in filteredCollections" :key="collection.id" class="show-block">
             <div>
                 <strong>{{ collection.name }}</strong>
                 <div>Цена: {{ collection.price }}</div>
@@ -337,7 +337,7 @@ async function onBuyCollectionClick(collection) {
             >
                 <i class="bi bi-x"></i>
             </button>
-        </div>
+        </router-link>
 
         <nav aria-label="Page navigation example">
             <ul class="pagination justify-content-center">
