@@ -77,6 +77,8 @@ class FilmsViewset(
         serealizer = self.StatsSerializer(instance=stats)
         return Response(data=serealizer.data)
 
+
+
 class GenresViewset(
                 mixins.ListModelMixin,
                 mixins.CreateModelMixin,

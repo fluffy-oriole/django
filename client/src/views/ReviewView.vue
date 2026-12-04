@@ -20,8 +20,10 @@ const minRateOfReviews = ref(0);
 const page = ref(0);
 const pageItemsCount = ref(10);
 
+
+
 const filteredReviews = computed(() => {
-    return reviews.value.slice(
+    return filmReviews.value.slice(
         page.value * pageItemsCount.value,
         (page.value + 1) * pageItemsCount.value
      );
@@ -33,12 +35,11 @@ const pagesCount = computed(() => {
 
 async function fetchReviews() {
     loading.value = true;
-    try {
-        const r = await axios.get('/api/reviews/', { params: { userId: userIdTofilter.value } });
-        reviews.value = r.data;
-    } finally {
-        loading.value = false;
-    }
+    const r = await axios.get('/api/reviews/', { params: { userId: userIdTofilter.value } });
+    reviews.value = r.data;
+    loading.value = false;
+    console.log("hello");
+    console.log(reviews.value);
 }
 
 async function fetchFilms() {
@@ -99,7 +100,6 @@ async function onRemoveReview(review) {
 
 async function onReviewEditClick(review) {
     reviewToEdit.value = { ...review };
-    console.log("Редактируем:", reviewToEdit.value);
 }
 
 async function onUpdateReview() {
@@ -315,7 +315,6 @@ async function onFilterChange() {
                 <i class="bi bi-x"></i>
             </button>
         </div>
-
         <nav aria-label="Page navigation example">
             <ul class="pagination justify-content-center">
                 <div v-if="page - 1 > 0">
@@ -336,8 +335,6 @@ async function onFilterChange() {
                 </div>
             </ul>
         </nav>
-
-
     </div>
 </template>
 
