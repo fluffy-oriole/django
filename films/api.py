@@ -323,7 +323,7 @@ class ProfileViewSet(mixins.ListModelMixin,
 
         if k.verify(serializer.validated_data['key']):
             self.request.session['totp_activated'] = True
-            self.request.session['totp_timeout'] = datetime.now() + timedelta(minutes=1)
+            self.request.session['totp_timeout'] = datetime.now().timestamp() + 60
             return Response(data={"status": "ok"})
         self.request.session['totp_activated'] = False
         return Response(data={"status": "restricted"})

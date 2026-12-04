@@ -23,7 +23,7 @@ async function checkKey() {
 
 </script>
 <template>
-    <div style="display: grid; gap: 8px">
+    <div class="container" style="display: grid; gap: 8px">
         <button class="btn btn-primary" @click="onGenerateClick">Сгенерировать код</button>
         <QrcodeVue v-if="totp_url" :value="totp_url" size="300"/>
         <div class="row" style="gap: 4px;">
