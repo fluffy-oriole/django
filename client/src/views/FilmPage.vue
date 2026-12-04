@@ -21,6 +21,7 @@ const avgRateOfReviews = ref(0);
 const maxRateOfReviews = ref(0);
 const minRateOfReviews = ref(0);
 const users = ref([]);
+const isPurchased = ref(false);
 
 async function fetchFilms() {
     const r = await axios.get('/api/films/');
@@ -32,6 +33,11 @@ async function fetchFilmData() {
     film.value = r.data;
 }
 
+async function checkIsPurchased() {
+    const r = await axios.get(`/api/films/${route.params.id}/is-purchased/`);
+    isPurchased.value = r.data.purchased;
+}
+
 async function onLoadClick() {
     await fetchFilmData();
     await fetchDirectors();
@@ -39,6 +45,8 @@ async function onLoadClick() {
     await fetchReviews();
     await fetchStats();
     await fetchUsers();
+    await fetchFilms();
+    await checkIsPurchased();
 }
 
 async function fetchDirectors() {
@@ -88,7 +96,6 @@ async function fetchReviews() {
     const r = await axios.get('/api/reviews/', { params: { userId: userIdTofilter.value } });
     reviews.value = r.data;
     loading.value = false;
-    console.log(reviews.value[0])
 }
 
 const filteredReviews = computed(() => {
@@ -248,6 +255,7 @@ async function fetchStats() {
                 <h1>{{ film.name }}</h1>
                 <p>{{ film.description }}</p>
                 <p>Рейтинг: {{ film.rating }}</p>
+                <div v-if="{isPurchased}">Куплен</div>
             </div>
         </div>
       
@@ -306,6 +314,8 @@ async function fetchStats() {
         </div>
         
     </div>
+
+    <div class="container film-block">
         <strong><div>Добавить рецензию</div></strong>
 
         <form @submit.prevent.stop="onReviewAdd">
@@ -370,7 +380,13 @@ async function fetchStats() {
                 </div>
             </div>
         </form>
-        
+
+        <div class="row">
+            <select class="form-select" v-model="userIdTofilter" @change="onFilterChange">
+                <option :value="null">Все пользователи</option>
+                <option :value="user.id" v-for="user in users">{{ user.username }}</option>
+            </select>
+        </div>
 
         <div
             v-for="review in filteredReviews"
@@ -380,12 +396,7 @@ async function fetchStats() {
             <div>
                 <strong><div>Рецензии</div></strong>
 
-        <div class="row">
-            <select class="form-select" v-model="userIdTofilter" @change="onFilterChange">
-                <option :value="null">Все пользователи</option>
-                <option :value="user.id" v-for="user in users">{{ user.username }}</option>
-            </select>
-        </div>
+        
                 <strong>
                     {{ review.film }}
                 </strong>
@@ -410,7 +421,7 @@ async function fetchStats() {
                 <i class="bi bi-x"></i>
             </button>
         </div>
-        
+    </div>
     
 </template>
 <style>
@@ -418,15 +429,19 @@ async function fetchStats() {
     max-height: 500px;
 }
 .film-block {
-    max-width: 1100px;
+    max-width: 1200px;
     padding: 70px;
     border: 1px solid black;
     border-radius: 35px;
+    margin-top: 70px;
+    display: flex;
+    flex-direction: column;
+    gap: 50px;
 }
 
 .flex-row {
     display: flex;
-    gap:50px;
+    gap:80px;
 }
 
 .carousel-images {

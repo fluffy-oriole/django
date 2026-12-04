@@ -61,8 +61,8 @@ async function onLoadClick() {
     </div>
 
     <div v-for="collection in purchasedCollections" :key="collection.id" class="show-block">
-        <router-link :to="`/collections/${collection.id}`">
-            <strong>{{ collection.name }}</strong>
+        <div>
+            <router-link :to="`/collections/${collection.id}`">{{ collection.name }}</router-link>
             <div>Цена: {{ collection.price }}</div>
 
             <div v-if="collection.films">
@@ -71,7 +71,7 @@ async function onLoadClick() {
                     {{ collection.films.map(film => typeof film === 'object' ? film.name : films.find(f => f.id === film)?.name ?? film).join(', ') }}
                 </span>
             </div>
-        </router-link>
+        </div>
 
         <button
             class="btn btn-success"

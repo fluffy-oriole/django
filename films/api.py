@@ -77,7 +77,21 @@ class FilmsViewset(
         serealizer = self.StatsSerializer(instance=stats)
         return Response(data=serealizer.data)
 
+    @action(detail=True, methods=['get'], url_path='is-purchased')
+    def id_purchased(self, request, pk=None):
+        film = self.get_object()
 
+        purchased = False
+
+        if request.user.is_authenticated:
+            film = Purchase.objects.filter(
+                user=request.user,
+                collection__films=film
+            )
+            if film.count() != 0:
+                purchased = True
+
+        return Response({'purchased': purchased})
 
 class GenresViewset(
                 mixins.ListModelMixin,
