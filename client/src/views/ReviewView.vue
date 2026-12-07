@@ -2,8 +2,6 @@
 import { ref, computed, onBeforeMount } from 'vue';
 import Cookies from 'js-cookie';
 import axios from 'axios';
-
-const reviews = ref([]);
 const films = ref([]);
 const loading = ref(false);
 const reviewToAdd = ref({});
@@ -19,6 +17,7 @@ const minRateOfReviews = ref(0);
 
 const page = ref(0);
 const pageItemsCount = ref(10);
+const filmReviews = ref([]);
 
 
 
@@ -30,16 +29,14 @@ const filteredReviews = computed(() => {
 })
 
 const pagesCount = computed(() => {
-    return Math.trunc(reviews.value.length / pageItemsCount.value + 1);
+    return Math.trunc(filmReviews.value.length / pageItemsCount.value + 1);
 })
 
 async function fetchReviews() {
     loading.value = true;
     const r = await axios.get('/api/reviews/', { params: { userId: userIdTofilter.value } });
-    reviews.value = r.data;
+    filmReviews.value = r.data;
     loading.value = false;
-    console.log("hello");
-    console.log(reviews.value);
 }
 
 async function fetchFilms() {

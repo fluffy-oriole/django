@@ -7,6 +7,15 @@ const films = ref([]);
 const purchases = ref([]);
 const loading = ref(false);
 const collections = ref([]);
+const userIdTofilter = ref(null);
+const users = ref([]);
+
+async function fetchUsers() {
+    loading.value = true;
+    const r = await axios.get('/api/users/');
+    users.value = r.data;
+    loading.value = false;
+}
 
 async function fetchPurchases() {
     loading.value = true;

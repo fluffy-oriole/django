@@ -78,11 +78,26 @@ const collectionFilms = computed(() => {
     <div v-if="loading">
         <span>Loading...</span>
     </div>
-    <button v-if="!isPurchased(collection)" @click="onBuyCollectionClick(collection)" class="btn btn-primary">Купить</button>
-    <div class="container">
-        <FilmCard :filmsList="collectionFilms" />
+    <div class="container cont">
+        {{ collection.name }}
+        <div>Стоимость: {{ collection.price }}</div>
+        <button v-if="!isPurchased(collection)" @click="onBuyCollectionClick(collection)" class="btn btn-primary">Купить</button>
+        
     </div>
+    <FilmCard :filmsList="collectionFilms" />
+    
 </template>
 <style>
+.cont {
+    border: 1px solid black;
+    border-radius: 15px;
+    display: flex;
+    gap: 15px;
+    padding-top: 15px;
+    padding-bottom: 15px;
+    flex-direction: column;
+    margin-top: 30px;
+    margin-bottom: 30px;
+}
 
 </style>
