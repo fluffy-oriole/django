@@ -3,6 +3,16 @@ import { ref, onBeforeMount, computed } from 'vue';
 import Cookies from 'js-cookie';
 import axios from "axios";
 import { useRoute } from 'vue-router';
+import useProfileStore from '@/stores/profileStore';
+import { storeToRefs } from 'pinia';
+
+
+const profileStore = useProfileStore();
+const {
+    id,
+
+} = storeToRefs(profileStore)
+
 
 const film = ref();
 const films = ref([]);
@@ -111,6 +121,8 @@ async function onReviewEditClick(review) {
 }
 
 async function onUpdateReview() {
+    reviewToEdit.value.film = route.params.id;
+    reviewToEdit.value.author = profileStore.id;
     await axios.put(`/api/reviews/${reviewToEdit.value.id}/`, {
     ...reviewToEdit.value,
     });
@@ -127,6 +139,8 @@ async function onRemoveReview(review) {
 
 
 async function onReviewAdd() {
+    reviewToAdd.value.film = route.params.id;
+    reviewToAdd.value.author = profileStore.id;
     await axios.post('/api/reviews/', {
         ...reviewToAdd.value,
     });
@@ -170,18 +184,7 @@ async function loadVideo() {
                     ></button>
                 </div>
                 <div class="modal-body">
-                    <div class="row">
-                        <div class="col">
-                            <div class="form-floating">
-                                <select class="form-select" v-model="reviewToEdit.film">
-                                    <option :value="film.id" v-for="film in films" :key="film.id">
-                                        {{ film.name }}
-                                    </option>
-                                </select>
-                                <label>Фильм</label>
-                            </div>
-                        </div>
-                    </div>
+                    
                     <div class="row mt-3">
                         <div class="col">
                             <div class="form-floating">
@@ -193,18 +196,7 @@ async function loadVideo() {
                             </div>
                         </div>
                     </div>
-                    <div class="row mt-3">
-                        <div class="col">
-                            <div class="form-floating">
-                                <select class="form-select" v-model="reviewToEdit.author">
-                                    <option :value="profile.id" v-for="profile in profiles" :key="profile.id">
-                                        {{ profile.id }}
-                                    </option>
-                                </select>
-                                <label>Автор</label>
-                            </div>
-                        </div>
-                    </div>
+                    
                     <div class="row mt-3">
                         <div class="col">
                             <div class="form-floating">
@@ -322,24 +314,7 @@ async function loadVideo() {
 
         <form @submit.prevent.stop="onReviewAdd">
             <div class="row">
-                <div class="col-auto">
-                    <div class="form-floating">
-                        <select
-                            class="form-select"
-                            v-model="reviewToAdd.film"
-                            required
-                        >
-                            <option
-                                :value="film.id"
-                                v-for="film in films"
-                                :key="film.id"
-                            >
-                                {{ film.name }}
-                            </option>
-                        </select>
-                        <label>Фильм</label>
-                    </div>
-                </div>
+                
 
                 <div class="col">
                     <div class="form-floating">
@@ -349,17 +324,6 @@ async function loadVideo() {
                             required
                         ></textarea>
                         <label>Текст рецензии</label>
-                    </div>
-                </div>
-
-                <div class="col">
-                    <div class="form-floating">
-                        <select class="form-select" v-model="reviewToAdd.author" required>
-                            <option :value="profile.id" v-for="profile in profiles" :key="profile.id">
-                                {{ profile.id }}
-                            </option>
-                        </select>
-                        <label>Автор</label>
                     </div>
                 </div>
 

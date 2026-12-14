@@ -7,6 +7,7 @@ const useProfileStore = defineStore('profileStore', () => {
     const is_authenticated = ref(false);
     const user_name = ref(null);
     const is_superuser = ref(false);
+    const id = ref(0);
 
     async function fetchMe() {
         const r = await axios.get("api/profile/me/");
@@ -14,6 +15,7 @@ const useProfileStore = defineStore('profileStore', () => {
         is_authenticated.value = r.data.is_authenticated;
         user_name.value = r.data.is_authenticated ? r.data.user_name : null;
         is_superuser.value = r.data.is_superuser;
+        id.value = r.data.id;
     }
 
     async function  login(username, password ) {
@@ -37,10 +39,10 @@ const useProfileStore = defineStore('profileStore', () => {
         is_authenticated,
         user_name,
         is_superuser,
+        id,
         fetchMe,
         login,
         logout,
-        
     }
 })
 
