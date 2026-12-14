@@ -9,6 +9,7 @@ import { storeToRefs } from 'pinia';
 
 const profileStore = useProfileStore();
 const {
+    is_superuser,
     id,
 
 } = storeToRefs(profileStore)
@@ -23,7 +24,7 @@ const loading = ref(false);
 const profiles = ref([]);
 const showPictureModal = ref();
 const reviews = ref([]);
-const userIdTofilter = ref();
+const userIdTofilter = ref(null);
 const reviewToAdd = ref({});
 const reviewToEdit = ref({})
 const countOfReviews = ref(0);
@@ -122,7 +123,7 @@ async function onReviewEditClick(review) {
 
 async function onUpdateReview() {
     reviewToEdit.value.film = route.params.id;
-    reviewToEdit.value.author = profileStore.id;
+    reviewToEdit.value.author = id;
     await axios.put(`/api/reviews/${reviewToEdit.value.id}/`, {
     ...reviewToEdit.value,
     });
@@ -301,9 +302,6 @@ async function loadVideo() {
             </li>
         </ul>
 
-       
-        
-        
         <video :src="`${videoURL}`" controls >Ваш браузер не поддерживает видео</video>
         </div>
         
@@ -372,6 +370,7 @@ async function loadVideo() {
             </div>
 
             <button
+                v-if="review.author === id || is_superuser"
                 class="btn btn-success"
                 @click="onReviewEditClick(review)"
                 data-bs-toggle="modal"
@@ -381,6 +380,7 @@ async function loadVideo() {
             </button>
 
             <button
+                v-if="review.author === id || is_superuser"
                 class="btn btn-danger"
                 @click="onRemoveReview(review)"
             >

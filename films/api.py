@@ -352,7 +352,7 @@ class ReviewsViewset(
     def update(self, request, *args, **kwargs):
         review = self.get_object()
         if self.request.user.is_authenticated and TotpRequires().has_permission(self.request, self):
-            if review.user == request.user:
+            if review.user == self.request.user or self.request.user.is_superuser:
                 return super().update(request, *args, **kwargs)
         return Response({"status": "fail"})
         
@@ -360,7 +360,7 @@ class ReviewsViewset(
     def destroy(self, request, *args, **kwargs):
         review = self.get_object()
         if self.request.user.is_authenticated and TotpRequires().has_permission(self.request, self):
-            if review.user == request.user:
+            if review.user == self.request.user or self.request.user.is_superuser:
                 return super().destroy(request, *args, **kwargs)
         return Response({"status": "fail"})
         
@@ -368,7 +368,7 @@ class ReviewsViewset(
     def partial_update(self, request, *args, **kwargs):
         review = self.get_object()
         if self.request.user.is_authenticated and TotpRequires().has_permission(self.request, self):
-            if review.user == request.user:
+            if review.user == self.request.user or self.request.user.is_superuser:
                 return super().partial_update(request, *args, **kwargs)
         return Response({"status": "fail"})
 
@@ -462,7 +462,7 @@ class UserSerializer(serializers.ModelSerializer):
 
 class UsersViewset(mixins.ListModelMixin,
                 GenericViewSet):
-    queryset = User.objects.all().filter(profile__role=Profile.Role.user).select_related('profile')
+    queryset = User.objects.all().filter().select_related('profile')
     serializer_class = UserSerializer
 
 class ProfileViewSet(mixins.ListModelMixin,
