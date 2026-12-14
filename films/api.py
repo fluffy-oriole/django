@@ -14,7 +14,8 @@ from django.db.models.functions import ExtractYear
 from openpyxl import Workbook
 import pyotp
 from films.permissions import TotpRequires
-from datetime import datetime, timedelta
+from datetime import datetime
+from django.http import HttpResponse, FileResponse
 
 
 class FilmsViewset(
@@ -26,7 +27,6 @@ class FilmsViewset(
                 GenericViewSet):
     queryset = Film.objects.all()
     serializer_class = FilmSerializer
-    # permission_classes = [TotpRequires]
 
     def get_queryset(self):
         qs = super().get_queryset()
@@ -59,6 +59,28 @@ class FilmsViewset(
         if self.request.user.is_superuser and TotpRequires().has_permission(self.request, self):
             return super().partial_update(request, *args, **kwargs)
         return Response({"status": "fail"})
+
+    @action(detail=True, methods=['get'], url_path='watch')
+    def watch(self, request, *args, **kwargs):
+        film = self.get_object()
+        is_purchased = Purchase.objects.filter(
+            user=request.user,
+            collection__films=film
+        )
+        if (len(is_purchased) == 0):
+            return Response(
+                {"status": "forbidden", "message": "Фильм не куплен или отсутствует в коллекции"})
+
+        video_field = film.video 
+
+        if not video_field:
+            return Response(
+                {"status": "not_found", "message": "Видеофайл для этого фильма не найден"})
+
+        response = FileResponse(video_field.open('rb'), content_type='video/mp4')
+        # response['Content-Disposition'] = f'inline; filename="{filename}"'
+        
+        return response
         
         
 
@@ -478,7 +500,7 @@ class ProfileViewSet(mixins.ListModelMixin,
 
         if k.verify(serializer.validated_data['key']):
             self.request.session['totp_activated'] = True
-            self.request.session['totp_timeout'] = datetime.now().timestamp() + 60
+            self.request.session['totp_timeout'] = datetime.now().timestamp() + 300
             return Response(data={"status": "ok"})
         self.request.session['totp_activated'] = False
         return Response(data={"status": "restricted"})
@@ -493,7 +515,7 @@ class ProfileViewSet(mixins.ListModelMixin,
             data.update({
                 "user_name": self.request.user.username,
                 "id": self.request.user.id,
-                "role": self.request.user.profile.role
+                "is_superuser": self.request.user.is_superuser,
             })
         return Response(data=data)
 
@@ -534,22 +556,24 @@ class FilmsImagesViewset(
     def create(self, request, *args, **kwargs):
         if self.request.user.is_superuser and TotpRequires().has_permission(self.request, self):
             return super().create(request, *args, **kwargs)
-        else:
-            return Response({"status": 'fail'})
+        return Response({"status": 'fail'})
     
     def update(self, request, *args, **kwargs):
         if self.request.user.is_superuser and TotpRequires().has_permission(self.request, self):
             return super().update(request, *args, **kwargs)
+        return Response({"status": "fail"})
         
 
     def destroy(self, request, *args, **kwargs):
         if self.request.user.is_superuser and TotpRequires().has_permission(self.request, self):
             return super().destroy(request, *args, **kwargs)
+        return Response({"status": "fail"})
         
         
     def partial_update(self, request, *args, **kwargs):
         if self.request.user.is_superuser and TotpRequires().has_permission(self.request, self):
             return super().partial_update(request, *args, **kwargs)
+        return Response({"status": "fail"})
         
 
 class PurchasesViewset(
@@ -584,19 +608,23 @@ class PurchasesViewset(
     def create(self, request, *args, **kwargs):
         if TotpRequires().has_permission(self.request, self):
             return super().create(request, *args, **kwargs)
+        return Response({"status": "fail"})
         
 
     def update(self, request, *args, **kwargs):
         if TotpRequires().has_permission(self.request, self):
             return super().update(request, *args, **kwargs)
+        return Response({"status": "fail"})
         
 
     def destroy(self, request, *args, **kwargs):
         if TotpRequires().has_permission(self.request, self):
             return super().destroy(request, *args, **kwargs)
+        return Response({"status": "fail"})
         
         
     def partial_update(self, request, *args, **kwargs):
         if TotpRequires().has_permission(self.request, self):
             return super().partial_update(request, *args, **kwargs)
+        return Response({"status": "fail"})
         

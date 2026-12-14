@@ -85,7 +85,7 @@ class FilmSerializer(serializers.ModelSerializer):
     
     class Meta:
         model = Film
-        fields =  "__all__"
+        fields = ['id', 'name', 'description', 'rating', 'directors', 'genre', 'actors', 'user', 'picture', 'images']
 
 class PurchaseSerializer(serializers.ModelSerializer):
     class Meta:

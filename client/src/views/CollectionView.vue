@@ -2,6 +2,16 @@
 import { ref, computed, onBeforeMount } from 'vue';
 import Cookies from 'js-cookie';
 import axios from 'axios';
+import { storeToRefs } from 'pinia';
+import useProfileStore from '@/stores/profileStore';
+
+
+const profileStore = useProfileStore();
+const {
+    is_authenticated,
+    is_superuser,
+
+} = storeToRefs(profileStore)
 
 
 const collections = ref([]);
@@ -93,11 +103,13 @@ onBeforeMount(() => {
 });
 
 async function onCollectionAdd() {
+    console.log('Отправляемые данные:', collectionToAdd.value);
+    console.log('Массив films:', collectionToAdd.value.films);
     await axios.post('/api/collections/', {
         ...collectionToAdd.value,
     });
 
-    collectionToAdd.value = {};
+    collectionToAdd.value = { films: [], name: '', price: null };
     await fetchCollections();
     await fetchStats();
 }
@@ -237,9 +249,9 @@ async function onBuyCollectionClick(collection) {
             <div>Минимальная цена: {{ minPriceOfCollections }}</div>
         </div>
 
-        <strong><div>Добавить коллекцию</div></strong>
+        <strong><div v-if="is_superuser">Добавить коллекцию</div></strong>
 
-        <form @submit.prevent.stop="onCollectionAdd">
+        <form v-if="is_superuser" @submit.prevent.stop="onCollectionAdd">
             <div class="row">
                 <div class="col">
                     <div class="form-floating">
@@ -296,7 +308,7 @@ async function onBuyCollectionClick(collection) {
 
         <strong><div>Коллекции</div></strong>
 
-        <div class="row">
+        <div v-if="is_superuser" class="row">
             <select class="form-select" v-model="userIdTofilter" @change="onFilterChange">
                 <option :value="null">Все пользователи</option>
                 <option :value="user.id" v-for="user in users">{{ user.username }}</option>
@@ -317,7 +329,7 @@ async function onBuyCollectionClick(collection) {
             </div>
 
             <button
-                v-if="!isPurchased(collection)"
+                v-if="!isPurchased(collection) && is_authenticated"
                 class="btn btn-primary"
                 @click="onBuyCollectionClick(collection)"
             >
@@ -325,6 +337,7 @@ async function onBuyCollectionClick(collection) {
             </button>
 
             <button
+                v-if="is_superuser"
                 class="btn btn-success"
                 data-bs-toggle="modal"
                 data-bs-target="#editCollectionModal"
@@ -334,6 +347,7 @@ async function onBuyCollectionClick(collection) {
             </button>
 
             <button
+                 v-if="is_superuser"
                 class="btn btn-danger"
                 @click="onRemoveCollection(collection)"
             >

@@ -111,7 +111,7 @@ async function onLoadClick() {
 
 onBeforeMount(async () => {
     axios.defaults.headers.common['X-CSRFToken'] = Cookies.get("csrftoken");
-    onLoadClick();
+    await onLoadClick();
 });
 
 

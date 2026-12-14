@@ -28,6 +28,8 @@ class  Film(models.Model):
     name = models.TextField("Название")
     description = models.TextField("Описание")
     rating = models.FloatField("Рейтинг")
+    video = models.FileField("Видео", upload_to="films/videos/", null=True, blank=True)
+
 
     directors = models.ManyToManyField("Director", related_name="films")
     genre = models.ForeignKey("Genre", on_delete=models.CASCADE, null=True)
@@ -42,6 +44,9 @@ class  Film(models.Model):
 
     def __str__(self) -> str:
         return self.name
+
+
+    
 
 
 class FilmImages(models.Model):

@@ -6,12 +6,14 @@ import Cookies from 'js-cookie';
 const useProfileStore = defineStore('profileStore', () => {
     const is_authenticated = ref(false);
     const user_name = ref(null);
+    const is_superuser = ref(false);
 
     async function fetchMe() {
         const r = await axios.get("api/profile/me/");
         axios.defaults.headers.common['X-CSRFToken'] = Cookies.get("csrftoken");
         is_authenticated.value = r.data.is_authenticated;
         user_name.value = r.data.is_authenticated ? r.data.user_name : null;
+        is_superuser.value = r.data.is_superuser;
     }
 
     async function  login(username, password ) {
@@ -34,6 +36,7 @@ const useProfileStore = defineStore('profileStore', () => {
     return {
         is_authenticated,
         user_name,
+        is_superuser,
         fetchMe,
         login,
         logout,

@@ -29,7 +29,7 @@ async function fetchFilms() {
 }
 
 async function fetchFilmData() {
-    const r = await axios.get(`/api/films/${route.params.id}`);
+    const r = await axios.get(`/api/films/${route.params.id}/`);
     film.value = r.data;
 }
 
@@ -47,6 +47,7 @@ async function onLoadClick() {
     await fetchUsers();
     await fetchFilms();
     await checkIsPurchased();
+    await loadVideo();
 }
 
 async function fetchDirectors() {
@@ -141,6 +142,15 @@ async function fetchStats() {
     avgRateOfReviews.value = r.data.avg;
     maxRateOfReviews.value = r.data.max;
     minRateOfReviews.value = r.data.min;
+}
+
+const videoURL = ref(null);
+
+async function loadVideo() {
+    const r = await axios.get(`/api/films/${route.params.id}/watch/`, {
+        responseType: 'blob'
+    });
+    videoURL.value = URL.createObjectURL(r.data);
 }
 
 </script>
@@ -255,7 +265,7 @@ async function fetchStats() {
                 <h1>{{ film.name }}</h1>
                 <p>{{ film.description }}</p>
                 <p>Рейтинг: {{ film.rating }}</p>
-                <div v-if="{isPurchased}">Куплен</div>
+                <div v-if="isPurchased">Куплен</div>
             </div>
         </div>
       
@@ -301,16 +311,8 @@ async function fetchStats() {
 
        
         
-        <div>
-            <h3>Коллекции</h3>
-            <ul>
-                <li>Коллекция 1</li>
-                <li>Коллекция 2</li>
-                <li>Коллекция 3</li>
-                <li>Коллекция 4</li>
-                <li>Коллекция 5</li>
-            </ul>
-        </div>
+        
+        <video :src="`${videoURL}`" controls >Ваш браузер не поддерживает видео</video>
         </div>
         
     </div>

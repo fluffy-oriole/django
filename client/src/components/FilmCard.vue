@@ -1,8 +1,12 @@
 <script setup>
+import { onBeforeMount } from 'vue';
+
 
 const props = defineProps({
     filmsList: Array,
 });
+
+
 
 
 </script>
