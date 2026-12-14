@@ -30,15 +30,37 @@ class FilmsViewset(
 
     def get_queryset(self):
         qs = super().get_queryset()
-        if (self.request.user):
+        if (self.request.user.is_authenticated):
             if self.request.user.is_superuser:
                 user_id = self.request.query_params.get('userId')
                 if user_id:
                     return qs.filter(user_id=user_id)
-                else:
-                    return qs
-            else:
-                return qs.filter(user=self.request.user)
+        return qs
+
+    def create(self, request, *args, **kwargs):
+        if self.request.user.is_superuser and TotpRequires().has_permission(self.request, self):
+            return super().create(request, *args, **kwargs)
+        return Response({"status": "fail"})
+        
+
+    def update(self, request, *args, **kwargs):
+        if self.request.user.is_superuser and TotpRequires().has_permission(self.request, self):
+            return super().update(request, *args, **kwargs)
+        return Response({"status": "fail"})
+        
+
+    def destroy(self, request, *args, **kwargs):
+        if self.request.user.is_superuser and TotpRequires().has_permission(self.request, self):
+            return super().destroy(request, *args, **kwargs)
+        return Response({"status": "fail"})
+        
+        
+    def partial_update(self, request, *args, **kwargs):
+        if self.request.user.is_superuser and TotpRequires().has_permission(self.request, self):
+            return super().partial_update(request, *args, **kwargs)
+        return Response({"status": "fail"})
+        
+        
 
 
     class StatsSerializer(serializers.Serializer):
@@ -106,16 +128,37 @@ class GenresViewset(
 
     def get_queryset(self):
         qs = super().get_queryset()
-        if (self.request.user):
+        if (self.request.user.is_authenticated):
             if self.request.user.is_superuser:
                 user_id = self.request.query_params.get('userId')
                 if user_id:
                     return qs.filter(user_id=user_id)
-                else:
-                    return qs
-            else:
-                return qs.filter(user=self.request.user)
+        return qs
 
+    def create(self, request, *args, **kwargs):
+        if self.request.user.is_superuser and TotpRequires().has_permission(self.request, self):
+            return super().create(request, *args, **kwargs)
+        return Response({"status": "fail"})
+        
+
+    def update(self, request, *args, **kwargs):
+        if self.request.user.is_superuser and TotpRequires().has_permission(self.request, self):
+            return super().update(request, *args, **kwargs)
+        return Response({"status": "fail"})
+        
+
+    def destroy(self, request, *args, **kwargs):
+        if self.request.user.is_superuser and TotpRequires().has_permission(self.request, self):
+            return super().destroy(request, *args, **kwargs)
+        return Response({"status": "fail"})
+        
+        
+    def partial_update(self, request, *args, **kwargs):
+        if self.request.user.is_superuser and TotpRequires().has_permission(self.request, self):
+            return super().partial_update(request, *args, **kwargs)
+        return Response({"status": "fail"})
+        
+    
     class StatsSerializer(serializers.Serializer):
             count = serializers.IntegerField()
             
@@ -142,15 +185,38 @@ class ActorsViewset(
 
     def get_queryset(self):
         qs = super().get_queryset()
-        if (self.request.user):
+        if (self.request.user.is_authenticated):
             if self.request.user.is_superuser:
                 user_id = self.request.query_params.get('userId')
                 if user_id:
                     return qs.filter(user_id=user_id)
-                else:
-                    return qs
-            else:
-                return qs.filter(user=self.request.user)
+        return qs
+
+
+    def create(self, request, *args, **kwargs):
+        if self.request.user.is_superuser and TotpRequires().has_permission(self.request, self):
+            return super().create(request, *args, **kwargs)
+        return Response({"status": "fail"})
+        
+
+    def update(self, request, *args, **kwargs):
+        if self.request.user.is_superuser and TotpRequires().has_permission(self.request, self):
+            return super().update(request, *args, **kwargs)
+        return Response({"status": "fail"})
+        
+
+    def destroy(self, request, *args, **kwargs):
+        if self.request.user.is_superuser and TotpRequires().has_permission(self.request, self):
+            return super().destroy(request, *args, **kwargs)
+        return Response({"status": "fail"})
+        
+        
+    def partial_update(self, request, *args, **kwargs):
+        if self.request.user.is_superuser and TotpRequires().has_permission(self.request, self):
+            return super().partial_update(request, *args, **kwargs)
+        return Response({"status": "fail"})
+        
+
 
 
     class StatsSerializer(serializers.Serializer):
@@ -184,15 +250,38 @@ class DirectorsViewset(
 
     def get_queryset(self):
         qs = super().get_queryset()
-        if (self.request.user):
+        if (self.request.user.is_authenticated):
             if self.request.user.is_superuser:
                 user_id = self.request.query_params.get('userId')
                 if user_id:
                     return qs.filter(user_id=user_id)
-                else:
-                    return qs
-            else:
-                return qs.filter(user=self.request.user)
+        return qs
+
+
+    def create(self, request, *args, **kwargs):
+        if self.request.user.is_superuser and TotpRequires().has_permission(self.request, self):
+            return super().create(request, *args, **kwargs)
+        return Response({"status": "fail"})
+        
+
+    def update(self, request, *args, **kwargs):
+        if self.request.user.is_superuser and TotpRequires().has_permission(self.request, self):
+            return super().update(request, *args, **kwargs)
+        return Response({"status": "fail"})
+        
+
+    def destroy(self, request, *args, **kwargs):
+        if self.request.user.is_superuser and TotpRequires().has_permission(self.request, self):
+            return super().destroy(request, *args, **kwargs)
+        return Response({"status": "fail"})
+        
+        
+    def partial_update(self, request, *args, **kwargs):
+        if self.request.user.is_superuser and TotpRequires().has_permission(self.request, self):
+            return super().partial_update(request, *args, **kwargs)
+        return Response({"status": "fail"})
+        
+        
 
     class StatsSerializer(serializers.Serializer):
         count = serializers.IntegerField()
@@ -225,15 +314,44 @@ class ReviewsViewset(
 
     def get_queryset(self):
         qs = super().get_queryset()
-        if (self.request.user):
+        if (self.request.user.is_authenticated):
             if self.request.user.is_superuser:
                 user_id = self.request.query_params.get('userId')
                 if user_id:
                     return qs.filter(user_id=user_id)
-                else:
-                    return qs
-            else:
-                return qs.filter(user=self.request.user)
+        return qs
+
+    def create(self, request, *args, **kwargs):
+        if self.request.user.is_authenticated and TotpRequires().has_permission(self.request, self):
+            return super().create(request, *args, **kwargs)
+        return Response({"status": "fail"})
+
+    
+    def update(self, request, *args, **kwargs):
+        review = self.get_object()
+        if self.request.user.is_authenticated and TotpRequires().has_permission(self.request, self):
+            if review.user == request.user:
+                return super().update(request, *args, **kwargs)
+        return Response({"status": "fail"})
+        
+
+    def destroy(self, request, *args, **kwargs):
+        review = self.get_object()
+        if self.request.user.is_authenticated and TotpRequires().has_permission(self.request, self):
+            if review.user == request.user:
+                return super().destroy(request, *args, **kwargs)
+        return Response({"status": "fail"})
+        
+        
+    def partial_update(self, request, *args, **kwargs):
+        review = self.get_object()
+        if self.request.user.is_authenticated and TotpRequires().has_permission(self.request, self):
+            if review.user == request.user:
+                return super().partial_update(request, *args, **kwargs)
+        return Response({"status": "fail"})
+
+    
+    
 
     class StatsSerializer(serializers.Serializer):
         count = serializers.IntegerField()
@@ -253,6 +371,7 @@ class ReviewsViewset(
         serializer = self.StatsSerializer(instance=stats)
         return Response(data=serializer.data)
 
+    
 class CollectionsViewset(
                 mixins.ListModelMixin,
                 mixins.CreateModelMixin,
@@ -266,15 +385,35 @@ class CollectionsViewset(
 
     def get_queryset(self):
         qs = super().get_queryset()
-        if (self.request.user):
+        if (self.request.user.is_authenticated):
             if self.request.user.is_superuser:
                 user_id = self.request.query_params.get('userId')
                 if user_id:
                     return qs.filter(user_id=user_id)
-                else:
-                    return qs
-            else:
-                return qs.filter(user=self.request.user)
+        return qs
+
+    def create(self, request, *args, **kwargs):
+            if self.request.user.is_superuser and TotpRequires().has_permission(self.request, self):
+                return super().create(request, *args, **kwargs)
+            return Response({"status": "fail"})
+            
+    
+    def update(self, request, *args, **kwargs):
+        if self.request.user.is_superuser and TotpRequires().has_permission(self.request, self):
+            return super().update(request, *args, **kwargs)
+        return Response({"status": "fail"})
+        
+
+    def destroy(self, request, *args, **kwargs):
+        if self.request.user.is_superuser and TotpRequires().has_permission(self.request, self):
+            return super().destroy(request, *args, **kwargs)
+        return Response({"status": "fail"})
+        
+        
+    def partial_update(self, request, *args, **kwargs):
+        if self.request.user.is_superuser and TotpRequires().has_permission(self.request, self):
+            return super().partial_update(request, *args, **kwargs)
+        return Response({"status": "fail"})
 
     class StatsSerializer(serializers.Serializer):
         count = serializers.IntegerField()
@@ -392,6 +531,27 @@ class FilmsImagesViewset(
     queryset = FilmImages.objects.all()
     serializer_class = FilmImagesSerializer
 
+    def create(self, request, *args, **kwargs):
+        if self.request.user.is_superuser and TotpRequires().has_permission(self.request, self):
+            return super().create(request, *args, **kwargs)
+        else:
+            return Response({"status": 'fail'})
+    
+    def update(self, request, *args, **kwargs):
+        if self.request.user.is_superuser and TotpRequires().has_permission(self.request, self):
+            return super().update(request, *args, **kwargs)
+        
+
+    def destroy(self, request, *args, **kwargs):
+        if self.request.user.is_superuser and TotpRequires().has_permission(self.request, self):
+            return super().destroy(request, *args, **kwargs)
+        
+        
+    def partial_update(self, request, *args, **kwargs):
+        if self.request.user.is_superuser and TotpRequires().has_permission(self.request, self):
+            return super().partial_update(request, *args, **kwargs)
+        
+
 class PurchasesViewset(
                 mixins.ListModelMixin,
                 mixins.CreateModelMixin,
@@ -410,12 +570,33 @@ class PurchasesViewset(
 
     def get_queryset(self):
         qs = super().get_queryset()
-        if (self.request.user):
+        if (self.request.user.is_authenticated):
             if self.request.user.is_superuser:
                 user_id = self.request.query_params.get('userId')
                 if user_id:
                     return qs.filter(user_id=user_id)
                 else:
-                    return qs
+                    return qs.filter(user=self.request.user)
             else:
                 return qs.filter(user=self.request.user)
+        
+            
+    def create(self, request, *args, **kwargs):
+        if TotpRequires().has_permission(self.request, self):
+            return super().create(request, *args, **kwargs)
+        
+
+    def update(self, request, *args, **kwargs):
+        if TotpRequires().has_permission(self.request, self):
+            return super().update(request, *args, **kwargs)
+        
+
+    def destroy(self, request, *args, **kwargs):
+        if TotpRequires().has_permission(self.request, self):
+            return super().destroy(request, *args, **kwargs)
+        
+        
+    def partial_update(self, request, *args, **kwargs):
+        if TotpRequires().has_permission(self.request, self):
+            return super().partial_update(request, *args, **kwargs)
+        

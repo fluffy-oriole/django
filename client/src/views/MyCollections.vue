@@ -57,46 +57,50 @@ onBeforeMount(() => {
 async function onLoadClick() {
     await fetchPurchases();
     await fetchCollections();
+    await fetchUsers();
+    await fetchFilms();
 }
 
 </script>
 <template>
-    <div class="container">
-    <div class="row">
-        <select class="form-select" v-model="userIdTofilter" @change="onFilterChange">
-            <option :value="null">Все пользователи</option>
-            <option :value="user.id" v-for="user in users">{{ user.username }}</option>
-        </select>
-    </div>
-
-    <div v-for="collection in purchasedCollections" :key="collection.id" class="show-block">
-        <div>
-            <router-link :to="`/collections/${collection.id}`">{{ collection.name }}</router-link>
-            <div>Цена: {{ collection.price }}</div>
-
-            <div v-if="collection.films">
-                Фильмы:
-                <span v-if="Array.isArray(collection.films)">
-                    {{ collection.films.map(film => typeof film === 'object' ? film.name : films.find(f => f.id === film)?.name ?? film).join(', ') }}
-                </span>
-            </div>
+    <div class="container mt-3">
+        <div class="row">
+            <select class="form-select" v-model="userIdTofilter" @change="onFilterChange">
+                <option :value="null">Все пользователи</option>
+                <option :value="user.id" v-for="user in users">{{ user.username }}</option>
+            </select>
         </div>
 
-        <button
-            class="btn btn-success"
-            data-bs-toggle="modal"
-            data-bs-target="#editCollectionModal"
-            @click="onCollectionEditClick(collection)"
-        >
-            <i class="bi bi-pencil"></i>
-        </button>
+        <div v-if="purchasedCollections==0" class="mt-3">Покупок еще нет :(</div>
 
-        <button
-            class="btn btn-danger"
-            @click="onRemoveCollection(collection)"
-        >
-            <i class="bi bi-x"></i>
-        </button>
+        <div v-for="collection in purchasedCollections" :key="collection.id" class="show-block mt-3">
+            <div>
+                <router-link :to="`/collections/${collection.id}`">{{ collection.name }}</router-link>
+                <div>Цена: {{ collection.price }}</div>
+
+                <div v-if="collection.films">
+                    Фильмы:
+                    <span v-if="Array.isArray(collection.films)">
+                        {{ collection.films.map(film => typeof film === 'object' ? film.name : films.find(f => f.id === film)?.name ?? film).join(', ') }}
+                    </span>
+                </div>
+            </div>
+
+            <button
+                class="btn btn-success"
+                data-bs-toggle="modal"
+                data-bs-target="#editCollectionModal"
+                @click="onCollectionEditClick(collection)"
+            >
+                <i class="bi bi-pencil"></i>
+            </button>
+
+            <button
+                class="btn btn-danger"
+                @click="onRemoveCollection(collection)"
+            >
+                <i class="bi bi-x"></i>
+            </button>
         </div>
     </div>
 </template>
