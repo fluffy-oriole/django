@@ -78,11 +78,21 @@ class FilmsViewset(
                 {"status": "not_found", "message": "Видеофайл для этого фильма не найден"})
 
         response = FileResponse(video_field.open('rb'), content_type='video/mp4')
-        # response['Content-Disposition'] = f'inline; filename="{filename}"'
-        
         return response
+
+    @action(detail=True, methods=['post'], url_path='upload-video')
+    def upload_video(self, request, pk=None):
+        film = self.get_object()
         
-        
+        if request.user.is_superuser:
+            video_file = request.FILES['video']
+            film.video = video_file
+            film.save()
+            
+            return Response({
+                "status": "ok",
+            })
+        return Response({"status": "forbidden"})
 
 
     class StatsSerializer(serializers.Serializer):

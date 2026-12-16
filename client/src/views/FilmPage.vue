@@ -287,23 +287,24 @@ async function loadVideo() {
 
         <div class="flex-row">
         
-        <ul>
-            <h3>Режиссёры:</h3>
-            <li v-for="director in filmDirectors" :key="director.id">
-                {{ director.name }}
-            </li>
-        </ul>
+            <ul>
+                <h3>Режиссёры:</h3>
+                <li v-for="director in filmDirectors" :key="director.id">
+                    {{ director.name }}
+                </li>
+            </ul>
 
-       
-        <ul>
-            <h3>Актёры:</h3>
-            <li v-for="actor in filmActors" :key="actor.id">
-                {{ actor.name }}
-            </li>
-        </ul>
+        
+            <ul>
+                <h3>Актёры:</h3>
+                <li v-for="actor in filmActors" :key="actor.id">
+                    {{ actor.name }}
+                </li>
+            </ul>
 
-        <video :src="`${videoURL}`" controls >Ваш браузер не поддерживает видео</video>
+            
         </div>
+        <video :src="`${videoURL}`" controls >Ваш браузер не поддерживает видео</video>
         
     </div>
 

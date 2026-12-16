@@ -64,7 +64,7 @@ async function onLoadClick() {
 </script>
 <template>
     <div class="container mt-3">
-        <div class="row">
+        <div v-if="is_superuser" class="row">
             <select class="form-select" v-model="userIdTofilter" @change="onFilterChange">
                 <option :value="null">Все пользователи</option>
                 <option :value="user.id" v-for="user in users">{{ user.username }}</option>

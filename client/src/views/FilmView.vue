@@ -3,7 +3,15 @@ import { ref, onBeforeMount, computed } from 'vue';
 import Cookies from 'js-cookie';
 import axios from "axios";
 import FilmCard from '@/components/FilmCard.vue';
+import useProfileStore from '@/stores/profileStore';
+import { storeToRefs } from 'pinia';
 
+
+const profileStore = useProfileStore();
+const {
+    is_superuser,
+
+} = storeToRefs(profileStore)
 
 const loading = ref(false);
 
@@ -39,6 +47,14 @@ const maxRatingOfFilms = ref(0);
 
 const page = ref(0);
 const pageItemsCount = ref(10);
+
+const filmVideoRef = ref();
+const filmVideo = ref(null);
+
+const filmEditVideoRef = ref();
+const filmEditVideo = ref(null);
+
+
 
 const filteredFilms = computed(() => {
     return films.value.slice(
@@ -148,6 +164,16 @@ async function onFilmAdd() {
         });
     }
 
+    const filmId = film.data.id;
+
+    const videoFormData = new FormData();
+    videoFormData.append('video', filmVideo.value);
+    const videoResponse = await axios.post(
+        `/api/films/${filmId}/upload-video/`, 
+        videoFormData
+    );
+
+
     await fetchFilms();
 }
 
@@ -190,6 +216,15 @@ async function onUpdateFilm() {
             'Content-Type': 'multipart/form-data'
         }
     });
+
+    const videoFormData = new FormData();
+    videoFormData.append('video', filmEditVideo.value);
+
+    const videoResponse = await axios.post(
+        `/api/films/${filmToEdit.value.id}/upload-video/`,
+        videoFormData
+    );
+
     if (filmEditImages.value.length) {
         for (const img of filmToEdit.value.images) {
             await axios.delete(`/api/film-images/${img.id}/`);
@@ -235,6 +270,17 @@ async function onFilterChange() {
     fetchFilms()
 }
 
+async function filmVideoChange() {
+    const file = filmVideoRef.value?.files?.[0];
+    filmVideo.value = file;
+}
+
+async function addVideo() {
+    await axios.post('/api/film-images/', imageFormData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+    });
+}
+
 async function onFilmsGenerateExel() {
     const r = await axios.get('/api/films/exel/', {
         responseType: 'blob'
@@ -251,6 +297,14 @@ async function onFilmsGenerateExel() {
 
     link.remove();
     window.URL.revokeObjectURL(url);
+}
+
+
+async function filmEditVideoChange() {
+    const file = filmEditVideoRef.value?.files?.[0];
+    if (file) {
+        filmEditVideo.value = file;
+    }
 }
 
 </script>
@@ -342,12 +396,29 @@ async function onFilmsGenerateExel() {
                         </div>
 
                         <div class="col-auto">
+                            <label>Обложка из фильма (необязательно)</label>
                             <img :src="filmEditImageUrl" style="max-height: 60px;" alt="">
                         </div>
                     </div>
                     <div class="row">
+                        <label>Кадры из фильма (необязательно)</label>
                         <div class="col-auto">
                             <input type="file" class="form-control" ref="filmEditImagesRef" @change="filmEditImagesChange" multiple/>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-auto">
+                            <label>Новое видео (необязательно)</label>
+                            <input 
+                                type="file" 
+                                class="form-control" 
+                                ref="filmEditVideoRef" 
+                                @change="filmEditVideoChange"
+                                accept="video/*"
+                            />
+                        </div>
+                        <div class="col-auto" v-if="filmToEdit.video">
+                            <video :src="filmToEdit.video" controls style="max-height: 100px;"></video>
                         </div>
                     </div>
                 </div>
@@ -394,8 +465,8 @@ async function onFilmsGenerateExel() {
     <div class="container">
         <div v-if="loading">Загрузка...</div>
 
-        <strong><div>Добавить фильм</div></strong>
-        <form @submit.prevent.stop="onFilmAdd">
+        <strong><div v-if="is_superuser">Добавить фильм</div></strong>
+        <form v-if="is_superuser" @submit.prevent.stop="onFilmAdd">
         <div class="row mb-2">
             <div class="col">
                 <div class="form-floating">
@@ -465,6 +536,17 @@ async function onFilmsGenerateExel() {
             <div class="col-auto">
                 <input type="file" class="form-control" ref="filmImagesRef" @change="filmImagesChange" multiple/>
             </div>
+
+            <div class="col-auto">
+                <input 
+                    type="file" 
+                    class="form-control" 
+                    ref="filmVideoRef" 
+                    @change="filmVideoChange"
+                    accept="video/*"
+                />
+            </div>
+            
             
             <div class="col-auto">
                 <img :src="filmAddImageUrl" style="max-height: 60px;" alt="">
@@ -487,14 +569,14 @@ async function onFilmsGenerateExel() {
         
         <strong><div class="mb-3">Фильмы</div></strong>
         <button class="btn btn-dark mb-3" @click="onFilmsGenerateExel()" >Сохранить фильмы в exel</button>
-        <div class="row">
+        <div v-if="is_superuser" class="row">
             <select class="form-select" v-model="userIdTofilter" @change="onFilterChange">
                 <option :value="null">Все пользователи</option>
                 <option :value="user.id" v-for="user in users">{{ user.username }}</option>
             </select>
         </div>
 
-        <FilmCard :films-list="filteredFilms" />
+        <FilmCard :films-list="filteredFilms" :on-remove-film="onRemoveFilm" :on-film-edit-click="onFilmEditClick" :is-superuser="is_superuser"/>
         
     
         <nav aria-label="Page navigation example">

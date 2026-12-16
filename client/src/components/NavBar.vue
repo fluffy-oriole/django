@@ -7,6 +7,7 @@ const profileStore = useProfileStore();
 const {
     is_authenticated,
     user_name,
+    is_superuser,
 
 } = storeToRefs(profileStore)
 
@@ -27,16 +28,16 @@ async function onLogoutButtonClick() {
             <li class="nav-item active">
                 <router-link class="nav-link" to="/films">Фильмы</router-link>
             </li>
-            <li class="nav-item">
+            <li v-if="is_superuser" class="nav-item">
                 <router-link class="nav-link" to="/genres">Жанры</router-link>
             </li>
-            <li class="nav-item">
+            <li v-if="is_superuser" class="nav-item">
                 <router-link class="nav-link" to="/reviews">Отзывы</router-link>
             </li>
-            <li class="nav-item">
+            <li v-if="is_superuser" class="nav-item">
                 <router-link class="nav-link" to="/directors">Режиссеры</router-link>
             </li>
-            <li class="nav-item">
+            <li v-if="is_superuser" class="nav-item">
                 <router-link class="nav-link" to="/actors">Актеры</router-link>
             </li>
             <li class="nav-item">
