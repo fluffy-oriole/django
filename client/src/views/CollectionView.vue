@@ -5,6 +5,11 @@ import axios from 'axios';
 import { storeToRefs } from 'pinia';
 import useProfileStore from '@/stores/profileStore';
 
+const filters = ref({
+    name: '',
+    priceMin: '',
+    priceMax: '',
+});
 
 const profileStore = useProfileStore();
 const {
@@ -46,8 +51,21 @@ const pagesCount = computed(() => {
 
 async function fetchCollections() {
     loading.value = true;
-    const r = await axios.get('/api/collections/', { params: { userId: userIdTofilter.value } });
+
+    const params = { userId: userIdTofilter.value };
+    if (filters.value.name) {
+        params.name = filters.value.name;
+    }
+    if (filters.value.priceMin !== '') {
+        params.price_min = filters.value.priceMin;
+    }
+    if (filters.value.priceMax !== '') {
+        params.price_max = filters.value.priceMax;
+    }
+
+    const r = await axios.get('/api/collections/', { params });
     collections.value = r.data;
+    page.value = 0;
     loading.value = false;
 }
 
@@ -303,6 +321,45 @@ async function onBuyCollectionClick(collection) {
             <div>Средняя цена: {{ avgPriceOfCollections }}</div>
             <div>Максимальная цена: {{ maxPriceOfCollections }}</div>
             <div>Минимальная цена: {{ minPriceOfCollections }}</div>
+        </div>
+
+        <div class="card mb-3 mt-3">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Фильтры</h5>
+
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <label class="form-label">Название</label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            v-model="filters.name"
+                            @change="fetchCollections"
+                            placeholder="Поиск по названию"
+                        />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Цена от</label>
+                        <input
+                            type="number"
+                            class="form-control"
+                            v-model="filters.priceMin"
+                            @change="fetchCollections"
+                        />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Цена до</label>
+                        <input
+                            type="number"
+                            class="form-control"
+                            v-model="filters.priceMax"
+                            @change="fetchCollections"
+                        />
+                    </div>
+                </div>
+            </div>
         </div>
 
 

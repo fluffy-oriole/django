@@ -36,17 +36,28 @@ class FilmsViewset(
                 user_id = self.request.query_params.get('userId')
                 if user_id:
                     qs = qs.filter(user_id=user_id)
-        if name := self.request.query_params.get('name'):
+        name = self.request.query_params.get('name')
+        if name:
             qs = qs.filter(name__icontains=name)
-        if rating_min := self.request.query_params.get('rating_min'):
+
+        rating_min = self.request.query_params.get('rating_min')
+        if rating_min:
             qs = qs.filter(rating__gte=rating_min)
-        if rating_max := self.request.query_params.get('rating_max'):
+
+        rating_max = self.request.query_params.get('rating_max')
+        if rating_max:
             qs = qs.filter(rating__lte=rating_max)
-        if genre := self.request.query_params.get('genre'):
+
+        genre = self.request.query_params.get('genre')
+        if genre:
             qs = qs.filter(genre_id=genre)
-        if director := self.request.query_params.get('director'):
+
+        director = self.request.query_params.get('director')
+        if director:
             qs = qs.filter(directors__id=director)
-        if actor := self.request.query_params.get('actor'):
+
+        actor = self.request.query_params.get('actor')
+        if actor:
             qs = qs.filter(actors__id=actor)
         return qs.distinct()
 
@@ -436,12 +447,24 @@ class CollectionsViewset(
 
     def get_queryset(self):
         qs = super().get_queryset()
+
         if (self.request.user.is_authenticated):
             if self.request.user.is_superuser:
                 user_id = self.request.query_params.get('userId')
                 if user_id:
-                    return qs.filter(user_id=user_id)
-        return qs
+                    qs = qs.filter(user_id=user_id)
+        name = self.request.query_params.get('name')
+        if name:
+            qs = qs.filter(name__icontains=name)
+
+        price_min = self.request.query_params.get('price_min')
+        if price_min:
+            qs = qs.filter(price__gte=price_min)
+
+        price_max = self.request.query_params.get('price_max')
+        if price_max:
+            qs = qs.filter(price__lte=price_max)
+        return qs.distinct()
 
     def create(self, request, *args, **kwargs):
             if self.request.user.is_superuser and TotpRequires().has_permission(self.request, self):
