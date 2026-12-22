@@ -117,14 +117,13 @@ class FilmsViewset(
     def get_excel(self, request, *args, **kwargs):
         wb = Workbook()
         ws = wb.active
-        students = self.get_queryset().select_related('profile', 'profile__group')
+        films = self.get_queryset()
 
-        for s in students:
-            ws.append([
-                f"{s.first_name} {s.last_name}",
-                s.username,
-                s.profile.group.title,
-            ])
+        for film in films:
+            directors = ', '.join([director.name for director in film.directors.all()])
+            actors = ', '.join([actor.name for actor in film.actors.all()])
+            ws.append([film.name, film.description, film.rating, film.genre.name, directors, actors])
+
 
         import io
         buffer = io.BytesIO()

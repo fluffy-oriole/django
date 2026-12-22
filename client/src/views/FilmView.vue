@@ -63,25 +63,6 @@ const filters = ref({
     actor: null,
 });
 
-function onFiltersReset() {
-    filters.value = {
-        name: '',
-        ratingMin: '',
-        ratingMax: '',
-        genre: null,
-        director: null,
-        actor: null,
-    };
-    fetchFilms();
-}
-
-let filterTimer = null;
-function onFiltersChange() {
-    clearTimeout(filterTimer);
-    filterTimer = setTimeout(fetchFilms, 300);
-}
-
-
 const filteredFilms = computed(() => {
     return films.value.slice(
         page.value * pageItemsCount.value,
@@ -326,24 +307,6 @@ async function addVideo() {
     await axios.post('/api/film-images/', imageFormData, {
         headers: { 'Content-Type': 'multipart/form-data' }
     });
-}
-
-async function onFilmsGenerateExel() {
-    const r = await axios.get('/api/films/exel/', {
-        responseType: 'blob'
-    });
-
-    const url = window.URL.createObjectURL(new Blob([r.data]));
-    const link = document.createElement('a');
-
-    link.href = url;
-    link.setAttribute('download', 'films.xlsx');
-
-    document.body.appendChild(link);
-    link.click();
-
-    link.remove();
-    window.URL.revokeObjectURL(url);
 }
 
 
@@ -664,7 +627,7 @@ async function filmEditVideoChange() {
                             type="text"
                             class="form-control"
                             v-model="filters.name"
-                            @input="onFiltersChange"
+                            @change="fetchFilms"
                             placeholder="Поиск по названию"
                         />
                     </div>
@@ -674,7 +637,7 @@ async function filmEditVideoChange() {
                         <select
                             class="form-select"
                             v-model="filters.genre"
-                            @change="onFiltersChange"
+                            @change="fetchFilms"
                         >
                             <option :value="null">Все жанры</option>
                             <option
@@ -693,7 +656,7 @@ async function filmEditVideoChange() {
                             type="number"
                             class="form-control"
                             v-model="filters.ratingMin"
-                            @input="onFiltersChange"
+                            @change="fetchFilms"
                         />
                     </div>
 
@@ -703,7 +666,7 @@ async function filmEditVideoChange() {
                             type="number"
                             class="form-control"
                             v-model="filters.ratingMax"
-                            @input="onFiltersChange"
+                            @change="fetchFilms"
                         />
                     </div>
                 </div>
@@ -714,7 +677,7 @@ async function filmEditVideoChange() {
                         <select
                             class="form-select"
                             v-model="filters.director"
-                            @change="onFiltersChange"
+                            @change="fetchFilms"
                         >
                             <option :value="null">Все режиссёры</option>
                             <option
@@ -744,22 +707,12 @@ async function filmEditVideoChange() {
                             </option>
                         </select>
                     </div>
-
-                    <div class="col-md-2 d-flex align-items-end">
-                        <button
-                            type="button"
-                            class="btn btn-outline-secondary w-100"
-                            @click="onFiltersReset"
-                        >
-                            Сбросить
-                        </button>
-                    </div>
                 </div>
             </div>
         </div>
         
         <strong><div class="mb-3">Фильмы</div></strong>
-        <button class="btn btn-dark mb-3" @click="onFilmsGenerateExel()" >Сохранить фильмы в exel</button>
+        <a class="btn btn-dark mb-3" href="/api/films/exel/">Скачать excel</a>
         <div v-if="is_superuser" class="row">
             <select class="form-select" v-model="userIdTofilter" @change="onFilterChange">
                 <option :value="null">Все пользователи</option>
