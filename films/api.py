@@ -4,6 +4,7 @@ from rest_framework import serializers, mixins
 from films.models import Collection, Director, Film, FilmImages, Genre, Purchase, Review, Actor, Profile
 from films.serializers import DirectorSerializer, FilmImagesSerializer, FilmSerializer, GenreSerializer, PurchaseSerializer, ReviewSerializer, ActorSerializer, CollectionSerializer, ProfileSerializer
 from django.contrib.auth.models import User
+from django.db.models.functions import Round
 from django.contrib.auth import logout as django_logout
 from django.contrib.auth import login as django_login
 from django.contrib.auth import authenticate
@@ -153,7 +154,7 @@ class FilmsViewset(
     def get_stats(self, *args, **kwargs):
         stats = Film.objects.aggregate(
             count=Count('id'),
-            avg=Avg('rating'),
+            avg=Round(Avg('rating'), 2),
             max=Max('rating'),
             min=Min('rating'),
         )
@@ -291,7 +292,7 @@ class ActorsViewset(
     def get_stats(self, *args, **kwargs):
         stats = Actor.objects.aggregate(
             count=Count('id'),
-            avg=Avg(ExtractYear('birth_date')),
+            avg=Round(Avg(ExtractYear('birth_date')), 2),
             max=Max(ExtractYear('birth_date')),
             min=Min(ExtractYear('birth_date')),
         )
@@ -355,7 +356,7 @@ class DirectorsViewset(
     def get_stats(self, *args, **kwargs):
         stats = Director.objects.aggregate(
             count=Count('id'),
-            avg=Avg(ExtractYear('birth_date')),
+            avg=Round(Avg(ExtractYear('birth_date'))),
             max=Max(ExtractYear('birth_date')),
             min=Min(ExtractYear('birth_date')),
         )
@@ -425,7 +426,7 @@ class ReviewsViewset(
     def get_stats(self, *args, **kwargs):
         stats = Review.objects.aggregate(
             count=Count('id'),
-            avg=Avg('rate'),
+            avg=Round(Avg('rate'), 2),
             max=Max('rate'),
             min=Min('rate'),
         )
@@ -499,7 +500,7 @@ class CollectionsViewset(
     def get_stats(self, *args, **kwargs):
         stats = Collection.objects.aggregate(
             count=Count('id'),
-            avg=Avg('price'),
+            avg=Round(Avg('price'), 2),
             max=Max('price'),
             min=Min('price'),
         )

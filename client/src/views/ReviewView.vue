@@ -169,7 +169,7 @@ async function onFilterChange() {
                                 <input
                                     type="number"
                                     min="0"
-                                    max="5"
+                                    max="10"
                                     step="1"
                                     class="form-control"
                                     v-model.number="reviewToEdit.rate"
@@ -261,7 +261,7 @@ async function onFilterChange() {
                         <input
                             type="number"
                             min="0"
-                            max="5"
+                            max="10"
                             step="1"
                             class="form-control"
                             v-model.number="reviewToAdd.rate"

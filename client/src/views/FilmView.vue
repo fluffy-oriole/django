@@ -370,7 +370,7 @@ async function filmEditVideoChange() {
                                 <input
                                     type="number"
                                     min="0"
-                                    max="5"
+                                    max="10"
                                     step="1"
                                     class="form-control"
                                     v-model.number="filmToEdit.rating"
@@ -507,7 +507,7 @@ async function filmEditVideoChange() {
                             <input
                                 type="number"
                                 min="0"
-                                max="5"
+                                max="10"
                                 step="1"
                                 class="form-control"
                                 v-model="filmToAdd.rating"
@@ -662,7 +662,7 @@ async function filmEditVideoChange() {
                             type="number"
                             class="form-control"
                             min="0"
-                            max="5"
+                            max="10"
                             step="1"
                             v-model="filters.ratingMin"
                             @change="fetchFilms"
@@ -674,7 +674,7 @@ async function filmEditVideoChange() {
                         <input
                             type="number"
                             min="0"
-                            max="5"
+                            max="10"
                             step="1"
                             class="form-control"
                             v-model="filters.ratingMax"
