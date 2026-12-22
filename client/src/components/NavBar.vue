@@ -26,7 +26,7 @@ async function onLogoutButtonClick() {
     <div class="collapse navbar-collapse justify-content-between" id="navbarNavDropdown">
         <ul class="navbar-nav">
             <li class="nav-item active">
-                <router-link class="nav-link" to="/films">Фильмы</router-link>
+                <router-link class="nav-link" to="/">Фильмы</router-link>
             </li>
             <li v-if="is_superuser" class="nav-item">
                 <router-link class="nav-link" to="/genres">Жанры</router-link>
