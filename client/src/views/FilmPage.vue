@@ -11,6 +11,7 @@ const profileStore = useProfileStore();
 const {
     is_superuser,
     id,
+    is_authenticated
 
 } = storeToRefs(profileStore)
 
@@ -21,7 +22,6 @@ const route = useRoute();
 const actors = ref([]);
 const directors = ref([]);
 const loading = ref(false);
-const profiles = ref([]);
 const showPictureModal = ref();
 const reviews = ref([]);
 const userIdTofilter = ref(null);
@@ -162,9 +162,7 @@ async function fetchStats() {
 const videoURL = ref(null);
 
 async function loadVideo() {
-    const r = await axios.get(`/api/films/${route.params.id}/watch/`, {
-        responseType: 'blob'
-    });
+    const r = await axios.get(`/api/films/${route.params.id}/watch/`);
     videoURL.value = URL.createObjectURL(r.data);
 }
 
@@ -254,11 +252,26 @@ async function loadVideo() {
             </div>
 
 
-            <div>
-                <h1>{{ film.name }}</h1>
-                <p>{{ film.description }}</p>
-                <p>Рейтинг: {{ film.rating }}</p>
-                <div v-if="isPurchased">Куплен</div>
+            <div class="flex-row">
+                <div>
+                    <h1>{{ film.name }}</h1>
+                    <p class="text-muted">{{ film.description }}</p>
+                    <p><strong>Рейтинг:</strong> {{ film.rating }}</p>
+
+                    <p>
+                        <strong>Режиссёры: </strong>
+                        <span v-for="director in filmDirectors" :key="director.id">
+                            {{ director.name }}<span v-if="director !== filmDirectors[filmDirectors.length - 1]">, </span>
+                        </span>
+                    </p>
+
+                    <p>
+                        <strong>Актёры: </strong>
+                        <span v-for="actor in filmActors" :key="actor.id">
+                            {{ actor.name }}<span v-if="actor !== filmActors[filmActors.length - 1]">, </span>
+                        </span>
+                    </p>
+                </div>
             </div>
         </div>
       
@@ -285,30 +298,13 @@ async function loadVideo() {
             </div>
         </div>
 
-        <div class="flex-row">
-        
-            <ul>
-                <h3>Режиссёры:</h3>
-                <li v-for="director in filmDirectors" :key="director.id">
-                    {{ director.name }}
-                </li>
-            </ul>
-
-        
-            <ul>
-                <h3>Актёры:</h3>
-                <li v-for="actor in filmActors" :key="actor.id">
-                    {{ actor.name }}
-                </li>
-            </ul>
-
-            
+        <div v-if="isPurchased">
+            <video :src="`${videoURL}`" controls ></video>
         </div>
-        <video :src="`${videoURL}`" controls >Ваш браузер не поддерживает видео</video>
         
     </div>
 
-    <div class="container film-block">
+    <div class="container film-block" v-id="is_authenticated">
         <strong><div>Добавить рецензию</div></strong>
 
         <form @submit.prevent.stop="onReviewAdd">

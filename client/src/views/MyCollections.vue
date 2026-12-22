@@ -64,13 +64,7 @@ async function onLoadClick() {
 </script>
 <template>
     <div class="container mt-3">
-        <div v-if="is_superuser" class="row">
-            <select class="form-select" v-model="userIdTofilter" @change="onFilterChange">
-                <option :value="null">Все пользователи</option>
-                <option :value="user.id" v-for="user in users">{{ user.username }}</option>
-            </select>
-        </div>
-
+        <h3>Ваши коллекции</h3>
         <div v-if="purchasedCollections==0" class="mt-3">Покупок еще нет :(</div>
 
         <div v-for="collection in purchasedCollections" :key="collection.id" class="show-block mt-3">

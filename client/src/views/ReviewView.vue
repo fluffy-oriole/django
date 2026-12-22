@@ -8,7 +8,7 @@ const reviewToAdd = ref({});
 const reviewToEdit = ref({})
 const profiles = ref([]);
 const users = ref([]);
-const userIdTofilter = ref();
+const userIdTofilter = ref(null);
 
 const countOfReviews = ref(0);
 const avgRateOfReviews = ref(0);

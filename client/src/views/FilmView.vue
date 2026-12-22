@@ -38,7 +38,7 @@ const filmEditImages = ref([]);
 const filmEditImagesRef = ref();
 
 const users = ref([]);
-const userIdTofilter = ref();
+const userIdTofilter = ref(null);
 
 const countOfFilms = ref(0);
 const avgRatingOfFilms = ref(0);
@@ -54,6 +54,32 @@ const filmVideo = ref(null);
 const filmEditVideoRef = ref();
 const filmEditVideo = ref(null);
 
+const filters = ref({
+    name: '',
+    ratingMin: '',
+    ratingMax: '',
+    genre: null,
+    director: null,
+    actor: null,
+});
+
+function onFiltersReset() {
+    filters.value = {
+        name: '',
+        ratingMin: '',
+        ratingMax: '',
+        genre: null,
+        director: null,
+        actor: null,
+    };
+    fetchFilms();
+}
+
+let filterTimer = null;
+function onFiltersChange() {
+    clearTimeout(filterTimer);
+    filterTimer = setTimeout(fetchFilms, 300);
+}
 
 
 const filteredFilms = computed(() => {
@@ -109,7 +135,28 @@ async function fetchGenres() {
 
 async function fetchFilms() {
     loading.value = true;
-    const r = await axios.get('/api/films/', { params: { userId: userIdTofilter.value } });
+
+    const params = { userId: userIdTofilter.value };
+    if (filters.value.name) {
+        params.name = filters.value.name;
+    }
+    if (filters.value.ratingMin !== '') {
+        params.rating_min = filters.value.ratingMin;
+    }
+    if (filters.value.ratingMax !== '') {
+        params.rating_max = filters.value.ratingMax;
+    }
+    if (filters.value.genre) {
+        params.genre = filters.value.genre;
+    }
+    if (filters.value.director) {
+        params.director = filters.value.director;
+    }
+    if (filters.value.actor) {
+        params.actor = filters.value.actor;
+    }
+
+    const r = await axios.get('/api/films/', { params });
     films.value = r.data;
     loading.value = false;
 }
@@ -168,7 +215,7 @@ async function onFilmAdd() {
 
     const videoFormData = new FormData();
     videoFormData.append('video', filmVideo.value);
-    const videoResponse = await axios.post(
+    const r = await axios.post(
         `/api/films/${filmId}/upload-video/`, 
         videoFormData
     );
@@ -465,106 +512,250 @@ async function filmEditVideoChange() {
     <div class="container">
         <div v-if="loading">Загрузка...</div>
 
-        <strong><div v-if="is_superuser">Добавить фильм</div></strong>
-        <form v-if="is_superuser" @submit.prevent.stop="onFilmAdd">
-        <div class="row mb-2">
-            <div class="col">
-                <div class="form-floating">
-                    <input
-                    type="text"
-                    class="form-control"
-                    v-model="filmToAdd.name"
-                    required
-                    />
-                    <label for="floatingInput">Название</label>
-                </div>
-            </div>
-            <div class="col">
-                <div class="form-floating">
-                    <input
-                    type="text"
-                    class="form-control"
-                    v-model="filmToAdd.description"
-                    required
-                    />
-                    <label for="floatingInput">Описание</label>
-                </div>
-            </div>
-            <div class="col">
-                <div class="form-floating">
-                    <input
-                    type="number"
-                    class="form-control"
-                    v-model="filmToAdd.rating"
-                    required
-                    />
-                    <label for="floatingInput">Рейтинг</label>
-                </div>
-            </div>
-        </div>
-        <div class="row mb-2">
-            <div class="col-auto">
-                <div class="form-floating">
-                    <select class="form-select" v-model="filmToAdd.genre" required>
-                        <option :value="genre.id" v-for="genre in genres">{{ genre.name }}</option>
-                    </select>
-                    <label for="floatingInput">Жанр</label>
-                </div>
-            </div>
-            <div class="col-auto">
-                <div class="form-floating">
-                    <select class="form-select" v-model="filmToAdd.directors" multiple required>
-                        <option :value="director.id" v-for="director in directors">{{ director.name }}</option>
-                    </select>
-                    <label for="floatingInput">Режиссёр</label>
-                </div>
-            </div>
-            <div class="col-auto">
-                <div class="form-floating">
-                    <select class="form-select" v-model="filmToAdd.actors" multiple required>
-                        <option :value="actor.id" v-for="actor in actors">{{ actor.name }}</option>
-                    </select>
-                    <label for="floatingInput">Актёр</label>
-                </div>
-            </div>
-        </div>
-        <div class="row mb-2">
-            <div class="col-auto">
-                <input type="file" class="form-control" ref="filmPictureRef" @change="filmsAddPictureChange"/>
-            </div>
+        <div v-if="is_superuser" class="card mb-4 mt-4">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Добавить фильм</h5>
 
-            <div class="col-auto">
-                <input type="file" class="form-control" ref="filmImagesRef" @change="filmImagesChange" multiple/>
-            </div>
+                <form @submit.prevent.stop="onFilmAdd">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Название</label>
+                            <input
+                                type="text"
+                                class="form-control"
+                                v-model="filmToAdd.name"
+                                required
+                            />
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label">Описание</label>
+                            <input
+                                type="text"
+                                class="form-control"
+                                v-model="filmToAdd.description"
+                                required
+                            />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Рейтинг</label>
+                            <input
+                                type="number"
+                                class="form-control"
+                                v-model="filmToAdd.rating"
+                                required
+                            />
+                        </div>
+                    </div>
 
-            <div class="col-auto">
-                <input 
-                    type="file" 
-                    class="form-control" 
-                    ref="filmVideoRef" 
-                    @change="filmVideoChange"
-                    accept="video/*"
-                />
-            </div>
-            
-            
-            <div class="col-auto">
-                <img :src="filmAddImageUrl" style="max-height: 60px;" alt="">
-            </div>
-            
-            <div class="col-auto">
-            <button class="btn btn-primary">
-                Добавить
-            </button>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Жанр</label>
+                            <select class="form-select" v-model="filmToAdd.genre" required>
+                                <option
+                                    v-for="genre in genres"
+                                    :key="genre.id"
+                                    :value="genre.id"
+                                >
+                                    {{ genre.name }}
+                                </option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Режиссёры</label>
+                            <select
+                                class="form-select"
+                                v-model="filmToAdd.directors"
+                                multiple
+                                required
+                            >
+                                <option
+                                    v-for="director in directors"
+                                    :key="director.id"
+                                    :value="director.id"
+                                >
+                                    {{ director.name }}
+                                </option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Актёры</label>
+                            <select
+                                class="form-select"
+                                v-model="filmToAdd.actors"
+                                multiple
+                                required
+                            >
+                                <option
+                                    v-for="actor in actors"
+                                    :key="actor.id"
+                                    :value="actor.id"
+                                >
+                                    {{ actor.name }}
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 align-items-end mb-3">
+                        <div class="col-md-3">
+                            <label class="form-label">Обложка</label>
+                            <input
+                                type="file"
+                                class="form-control"
+                                ref="filmPictureRef"
+                                @change="filmsAddPictureChange"
+                            />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Кадры из фильма</label>
+                            <input
+                                type="file"
+                                class="form-control"
+                                ref="filmImagesRef"
+                                @change="filmImagesChange"
+                                multiple
+                            />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Видео</label>
+                            <input
+                                type="file"
+                                class="form-control"
+                                ref="filmVideoRef"
+                                @change="filmVideoChange"
+                                accept="video/*"
+                            />
+                        </div>
+                        <div class="col-md-3">
+                            <img
+                                v-if="filmAddImageUrl"
+                                :src="filmAddImageUrl"
+                                class="img-thumbnail"
+                                style="max-height: 60px;"
+                                alt=""
+                            />
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end">
+                        <button type="submit" class="btn btn-primary">
+                            Добавить
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
-        </form>
         <div>
             <div><strong>Статистика</strong></div>
             <div>Количество фильмов: {{ countOfFilms }}</div>
             <div>Средний рейтинг: {{ avgRatingOfFilms }}</div>
             <div>Максимальный рейтинг: {{ maxRatingOfFilms }}</div>
             <div>Минимальный рейтинг: {{ minRatingOfFilms }}</div>
+        </div>
+
+        <div class="card mb-3 mt-4">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Фильтры</h5>
+
+                <div class="row g-2 mb-2">
+                    <div class="col-md-4">
+                        <label class="form-label">Название</label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            v-model="filters.name"
+                            @input="onFiltersChange"
+                            placeholder="Поиск по названию"
+                        />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Жанр</label>
+                        <select
+                            class="form-select"
+                            v-model="filters.genre"
+                            @change="onFiltersChange"
+                        >
+                            <option :value="null">Все жанры</option>
+                            <option
+                                v-for="g in genres"
+                                :key="g.id"
+                                :value="g.id"
+                            >
+                                {{ g.name }}
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label class="form-label">Рейтинг от</label>
+                        <input
+                            type="number"
+                            class="form-control"
+                            v-model="filters.ratingMin"
+                            @input="onFiltersChange"
+                        />
+                    </div>
+
+                    <div class="col-md-2">
+                        <label class="form-label">Рейтинг до</label>
+                        <input
+                            type="number"
+                            class="form-control"
+                            v-model="filters.ratingMax"
+                            @input="onFiltersChange"
+                        />
+                    </div>
+                </div>
+
+                <div class="row g-2">
+                    <div class="col-md-5">
+                        <label class="form-label">Режиссёр</label>
+                        <select
+                            class="form-select"
+                            v-model="filters.director"
+                            @change="onFiltersChange"
+                        >
+                            <option :value="null">Все режиссёры</option>
+                            <option
+                                v-for="d in directors"
+                                :key="d.id"
+                                :value="d.id"
+                            >
+                                {{ d.name }}
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-5">
+                        <label class="form-label">Актёр</label>
+                        <select
+                            class="form-select"
+                            v-model="filters.actor"
+                            @change="onFiltersChange"
+                        >
+                            <option :value="null">Все актёры</option>
+                            <option
+                                v-for="a in actors"
+                                :key="a.id"
+                                :value="a.id"
+                            >
+                                {{ a.name }}
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button
+                            type="button"
+                            class="btn btn-outline-secondary w-100"
+                            @click="onFiltersReset"
+                        >
+                            Сбросить
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
         
         <strong><div class="mb-3">Фильмы</div></strong>

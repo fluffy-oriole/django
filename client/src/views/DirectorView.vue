@@ -8,7 +8,7 @@ const loading = ref(false);
 const directorToAdd = ref({});
 const directorToEdit = ref({});
 const users = ref([]);
-const userIdTofilter = ref();
+const userIdTofilter = ref(null);
 
 
 const countOfDirectors = ref(0);

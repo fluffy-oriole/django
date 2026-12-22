@@ -9,7 +9,7 @@ const genreToAdd = ref({});
 const genreToEdit = ref({});
 
 const users = ref([]);
-const userIdTofilter = ref();
+const userIdTofilter = ref(null);
 
 const countOfGenres = ref(0);
 
@@ -88,7 +88,8 @@ async function onFilterChange() {
 </script>
 
 <template>
-    <div class="container">
+    <div class="container mt-4">
+        <strong><h5>Жанры</h5></strong>
         <div v-if="loading">Загрузка...</div>
 
         <strong><div>Добавить жанр</div></strong>
@@ -120,7 +121,7 @@ async function onFilterChange() {
             <div>Количество жанров: {{ countOfGenres }}</div>
         </div>
 
-        <strong><div>Жанры</div></strong>
+        
 
         <div class="row">
             <select class="form-select" v-model="userIdTofilter" @change="onFilterChange">

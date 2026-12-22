@@ -30,12 +30,25 @@ class FilmsViewset(
 
     def get_queryset(self):
         qs = super().get_queryset()
+
         if (self.request.user.is_authenticated):
             if self.request.user.is_superuser:
                 user_id = self.request.query_params.get('userId')
                 if user_id:
-                    return qs.filter(user_id=user_id)
-        return qs
+                    qs = qs.filter(user_id=user_id)
+        if name := self.request.query_params.get('name'):
+            qs = qs.filter(name__icontains=name)
+        if rating_min := self.request.query_params.get('rating_min'):
+            qs = qs.filter(rating__gte=rating_min)
+        if rating_max := self.request.query_params.get('rating_max'):
+            qs = qs.filter(rating__lte=rating_max)
+        if genre := self.request.query_params.get('genre'):
+            qs = qs.filter(genre_id=genre)
+        if director := self.request.query_params.get('director'):
+            qs = qs.filter(directors__id=director)
+        if actor := self.request.query_params.get('actor'):
+            qs = qs.filter(actors__id=actor)
+        return qs.distinct()
 
     def create(self, request, *args, **kwargs):
         if self.request.user.is_superuser and TotpRequires().has_permission(self.request, self):
@@ -63,25 +76,23 @@ class FilmsViewset(
     @action(detail=True, methods=['get'], url_path='watch')
     def watch(self, request, *args, **kwargs):
         film = self.get_object()
-        is_purchased = Purchase.objects.filter(
-            user=request.user,
-            collection__films=film
-        )
-        if (len(is_purchased) == 0):
-            return Response(
-                {"status": "forbidden", "message": "Фильм не куплен или отсутствует в коллекции"})
+        purchases = Purchase.objects.filter(user=request.user)
+        is_purchased = False
 
-        video_field = film.video 
+        for purchase in purchases:
+            if film in purchase.collection.films.all():
+                is_purchased = True
+                break
 
-        if not video_field:
-            return Response(
-                {"status": "not_found", "message": "Видеофайл для этого фильма не найден"})
+        video_field = film.video
 
-        response = FileResponse(video_field.open('rb'), content_type='video/mp4')
-        return response
+        if video_field:
+            return FileResponse(video_field.open('rb'))
+        else:
+            return Response({"status": "Не куплен"})
 
     @action(detail=True, methods=['post'], url_path='upload-video')
-    def upload_video(self, request, pk=None):
+    def upload_video(self, request, *args, **kwargs):
         film = self.get_object()
         
         if request.user.is_superuser:
@@ -103,21 +114,30 @@ class FilmsViewset(
         
 
     @action(detail=False, url_path='exel', methods=['GET'])
-    def get_exel(self, *args, **kwargs):
+    def get_excel(self, request, *args, **kwargs):
         wb = Workbook()
         ws = wb.active
-        ws.append(['Название', 'Описание', 'Рейтинг', 'Жанр', 'Режиссеры', 'Актеры'])
-        for film in self.queryset:
-            directors = ', '.join([director.name for director in film.directors.all()])
-            actors = ', '.join([actor.name for actor in film.actors.all()])
-            ws.append([film.name, film.description, film.rating, film.genre.name, directors, actors])
+        students = self.get_queryset().select_related('profile', 'profile__group')
 
-        response = HttpResponse(
-            content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        for s in students:
+            ws.append([
+                f"{s.first_name} {s.last_name}",
+                s.username,
+                s.profile.group.title,
+            ])
+
+        import io
+        buffer = io.BytesIO()
+        wb.save(buffer)
+        buffer.seek(0)
+
+        response = FileResponse(
+            buffer,
+            as_attachment=True,
+            filename=f"Выгрузка.xlsx"
         )
-        response['Content-Disposition'] = 'attachment; filename="films.xlsx"'
-        wb.save(response)
         return response
+
 
     @action(detail=False, url_path='stats', methods=['GET'])
     def get_stats(self, *args, **kwargs):

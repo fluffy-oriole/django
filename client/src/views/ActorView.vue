@@ -13,7 +13,7 @@ const actorEditImageRef = ref();
 const actorEditImageUrl = ref();
 const showPictureModal = ref();
 const users = ref([]);
-const userIdTofilter = ref();
+const userIdTofilter = ref(null);
 
 const countOfActors = ref(0); 
 const avgBirthYearOfActors = ref(0);

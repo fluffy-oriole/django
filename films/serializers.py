@@ -57,6 +57,7 @@ class CollectionSerializer(serializers.ModelSerializer):
                 
             return super().create(validated_data)
 
+
     class Meta:
         model = Collection
         fields = "__all__"

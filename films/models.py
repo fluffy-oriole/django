@@ -46,9 +46,6 @@ class  Film(models.Model):
         return self.name
 
 
-    
-
-
 class FilmImages(models.Model):
     film = models.ForeignKey("Film", on_delete=models.CASCADE, null=True, related_name="images")
     image = models.ImageField("Изображение", null=True, upload_to="films")

@@ -19,11 +19,11 @@ const props = defineProps({
             <div v-show="film.picture" data-bs-toggle="modal" data-bs-target="#showPictureModal" @click="showPictureModalChange(film.picture)">
                 <img :src="film.picture" style="max-height: 60px;">
             </div>
-            <button v-if="is_superuser" class="btn btn-success" @click="onFilmEditClick(film)" data-bs-toggle="modal" data-bs-target="#editFilmModal">
+            <button v-if="isSuperuser" class="btn btn-success" @click="onFilmEditClick(film)" data-bs-toggle="modal" data-bs-target="#editFilmModal">
                 <i class="bi bi-pen-fill"></i>
             </button>
             
-            <button v-if="is_superuser" class="btn btn-danger" @click="onRemoveFilm(film)">
+            <button v-if="isSuperuser" class="btn btn-danger" @click="onRemoveFilm(film)">
                 <i class="bi bi-x"></i>
             </button>
         </div>

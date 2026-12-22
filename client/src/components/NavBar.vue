@@ -43,20 +43,35 @@ async function onLogoutButtonClick() {
             <li class="nav-item">
                 <router-link class="nav-link" to="/collections">Коллекции</router-link>
             </li>
-            <li class="nav-item">
-                <router-link class="nav-link" to="/totp">TOTP</router-link>
-            </li>
+            
             <li class="nav-item">
                 <router-link class="nav-link" to="/my-collections">Мои коллекции</router-link>
             </li>
         </ul>
-        <div role="search">
-            Авторизован ли: {{ user_name }}
-            <button v-if="is_authenticated" class="btn btn-outline-success" @click="onLogoutButtonClick">
+        <div role="search" class="d-flex align-items-center gap-2">
+            <span v-if="is_authenticated" class="navbar-text">
+                Пользователь: {{ user_name }}
+            </span>
+
+            <router-link class="btn btn-outline-success" to="/totp">TOTP</router-link>
+
+            <button
+                v-if="is_authenticated"
+                class="btn btn-outline-success"
+                @click="onLogoutButtonClick"
+            >
                 Выйти
             </button>
-            <a v-if="!is_authenticated" class="btn btn-outline-success" href="/login">Вход</a>
+
+            <a
+                v-if="!is_authenticated"
+                class="btn btn-outline-success"
+                href="/login"
+            >
+                Вход
+            </a>
         </div>
+        
             
         
         <ul class="navbar-nav">
@@ -65,7 +80,7 @@ async function onLogoutButtonClick() {
                     Пользователь
                 </a>
                 <ul class="dropdown-menu">
-                <li><a class="dropdown-item" href="/admin">Админка</a></li>
+                    <li><a class="dropdown-item" href="/admin">Админка</a></li>
                 </ul>
             </li>
         </ul>

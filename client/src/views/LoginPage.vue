@@ -7,7 +7,6 @@ import { storeToRefs } from 'pinia';
 const profileStore = useProfileStore();
 const {
     is_authenticated,
-    user_name,
 
 } = storeToRefs(profileStore)
 
@@ -22,19 +21,44 @@ async function onLoginClick() {
 
 <template>
     <div class="d-flex justify-content-center p-4">
-        <form style="width: 350px;" @submit.prevent.stop="onLoginClick">
+        <form v-if="!is_authenticated" class="login-form" @submit.prevent.stop="onLoginClick">
+            <h5 class="text-center mb-3">Вход</h5>
+
             <div class="mb-3">
-                <label class="form-label">Логин</label>
-                <input v-model='username' required type="text" class="form-control" id="exampleInputLogin1">
+                <label class="form-label" for="loginInput">Логин</label>
+                <input
+                    id="loginInput"
+                    v-model="username"
+                    required
+                    type="text"
+                    class="form-control"
+                />
             </div>
+
             <div class="mb-3">
-                <label class="form-label">Пароль</label>
-                <input v-model='password' required type="password" class="form-control" id="exampleInputPassword1">
+                <label class="form-label" for="passwordInput">Пароль</label>
+                <input
+                    id="passwordInput"
+                    v-model="password"
+                    required
+                    type="password"
+                    class="form-control"
+                />
             </div>
-            <button type="submit" class="btn btn-primary">Войти</button>
+
+            <button type="submit" class="btn btn-primary w-100">
+                Войти
+            </button>
         </form>
+        <div v-if="is_authenticated">Вы уже вошли в аккаунт</div>
     </div>
 </template>
+
+<style scoped>
+.login-form {
+    width: 350px;
+}
+</style>
 
 <style>
 
