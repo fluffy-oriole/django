@@ -225,7 +225,9 @@ async function onBuyCollectionClick(collection) {
                     <div class="form-floating">
                         <input
                             type="number"
-                            step="0.01"
+                            min="0"
+                            max="9999"
+                            step="1"
                             class="form-control"
                             v-model.number="collectionToEdit.price"
                             required

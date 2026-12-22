@@ -168,6 +168,9 @@ async function onFilterChange() {
                             <div class="form-floating">
                                 <input
                                     type="number"
+                                    min="0"
+                                    max="5"
+                                    step="1"
                                     class="form-control"
                                     v-model.number="reviewToEdit.rate"
                                 />
@@ -257,6 +260,9 @@ async function onFilterChange() {
                     <div class="form-floating">
                         <input
                             type="number"
+                            min="0"
+                            max="5"
+                            step="1"
                             class="form-control"
                             v-model.number="reviewToAdd.rate"
                             required
