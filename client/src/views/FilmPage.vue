@@ -138,7 +138,6 @@ async function onRemoveReview(review) {
 }
 
 
-
 async function onReviewAdd() {
     reviewToAdd.value.film = route.params.id;
     reviewToAdd.value.author = profileStore.id;
@@ -162,7 +161,14 @@ async function fetchStats() {
 const videoURL = ref(null);
 
 async function loadVideo() {
-    const r = await axios.get(`/api/films/${route.params.id}/watch/`);
+    if (!isPurchased.value) {
+        videoURL.value = null;
+        return;
+    }
+    const r = await axios.get(`/api/films/${route.params.id}/watch/`, {
+        responseType: 'blob'
+    });
+
     videoURL.value = URL.createObjectURL(r.data);
 }
 
@@ -298,13 +304,13 @@ async function loadVideo() {
             </div>
         </div>
 
-        <div v-if="isPurchased">
+        <div v-if="isPurchased" class="video-wrapper">
             <video :src="`${videoURL}`" controls ></video>
         </div>
         
     </div>
 
-    <div class="container film-block" v-id="is_authenticated">
+    <div class="container film-block" v-if="is_authenticated">
         <strong><div>Добавить рецензию</div></strong>
 
         <form @submit.prevent.stop="onReviewAdd">
@@ -417,5 +423,9 @@ async function loadVideo() {
 .image-of-film {
     max-height: 500px;
     min-height: 500px;
+}
+.video-wrapper {
+    display: flex;
+    justify-content: center;
 }
 </style>

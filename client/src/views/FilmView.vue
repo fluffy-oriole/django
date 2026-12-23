@@ -248,7 +248,7 @@ async function onUpdateFilm() {
     const videoFormData = new FormData();
     videoFormData.append('video', filmEditVideo.value);
 
-    const videoResponse = await axios.post(
+    await axios.post(
         `/api/films/${filmToEdit.value.id}/upload-video/`,
         videoFormData
     );
@@ -286,10 +286,6 @@ async function filmEditImagesChange() {
     filmEditImages.value = Array.from(filmEditImagesRef.value.files);
 }
 
-async function showPictureModalChange(picture) {
-    showPictureModal.value = picture
-}
-
 async function filmImagesChange() {
     filmImages.value = Array.from(filmImagesRef.value.files);
 }
@@ -302,13 +298,6 @@ async function filmVideoChange() {
     const file = filmVideoRef.value?.files?.[0];
     filmVideo.value = file;
 }
-
-async function addVideo() {
-    await axios.post('/api/film-images/', imageFormData, {
-        headers: { 'Content-Type': 'multipart/form-data' }
-    });
-}
-
 
 async function filmEditVideoChange() {
     const file = filmEditVideoRef.value?.files?.[0];

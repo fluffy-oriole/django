@@ -17,6 +17,7 @@ import pyotp
 from films.permissions import TotpRequires
 from datetime import datetime
 from django.http import HttpResponse, FileResponse
+import io
 
 
 class FilmsViewset(
@@ -98,8 +99,10 @@ class FilmsViewset(
 
         video_field = film.video
 
-        if video_field:
-            return FileResponse(video_field.open('rb'))
+        if video_field and is_purchased:
+            buffer = io.BytesIO(video_field.read())
+            buffer.seek(0)
+            return FileResponse(buffer, as_attachment=False, filename='video.mp4')
         else:
             return Response({"status": "Не куплен"})
 
@@ -136,8 +139,6 @@ class FilmsViewset(
             actors = ', '.join([actor.name for actor in film.actors.all()])
             ws.append([film.name, film.description, film.rating, film.genre.name, directors, actors])
 
-
-        import io
         buffer = io.BytesIO()
         wb.save(buffer)
         buffer.seek(0)
