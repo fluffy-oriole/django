@@ -75,7 +75,7 @@ async function onLogoutButtonClick() {
             
         
         <ul class="navbar-nav">
-            <li class="nav-item dropdown">
+            <li class="nav-item dropdown" v-if="is_superuser">
                 <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                     Пользователь
                 </a>

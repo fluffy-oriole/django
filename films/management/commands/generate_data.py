@@ -66,7 +66,7 @@ class Command(BaseCommand):
         print("Генерация фильмов")
         for _ in tqdm(list(range(1000))):
             film = Film.objects.create(
-                name = fake.sentence(nb_words=3),
+                name=fake.sentence(nb_words=3)[:-1],
                 description = fake.paragraph(nb_sentences=5),
                 rating = fake.random_int(min=1, max=10),
                 genre=choice(genres),
