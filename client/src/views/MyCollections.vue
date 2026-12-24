@@ -71,13 +71,6 @@ async function onLoadClick() {
             <div>
                 <router-link :to="`/collections/${collection.id}`">{{ collection.name }}</router-link>
                 <div>Цена: {{ collection.price }}</div>
-
-                <div v-if="collection.films">
-                    Фильмы:
-                    <span v-if="Array.isArray(collection.films)">
-                        {{ collection.films.map(film => typeof film === 'object' ? film.name : films.find(f => f.id === film)?.name ?? film).join(', ') }}
-                    </span>
-                </div>
             </div>
 
             <button
