@@ -192,14 +192,14 @@ async function onFilmAdd() {
         });
     }
 
-    const filmId = film.data.id;
-
-    const videoFormData = new FormData();
-    videoFormData.append('video', filmVideo.value);
-    const r = await axios.post(
-        `/api/films/${filmId}/upload-video/`, 
-        videoFormData
-    );
+    if (filmEditVideo.value) {
+        const videoFormData = new FormData();
+        videoFormData.append('video', filmEditVideo.value);
+        await axios.post(
+            `/api/films/${filmToEdit.value.id}/upload-video/`,
+            videoFormData
+        );
+    }
 
 
     await fetchFilms();
@@ -244,14 +244,16 @@ async function onUpdateFilm() {
             'Content-Type': 'multipart/form-data'
         }
     });
+    if (filmEditVideo.value) {
+        const videoFormData = new FormData();
+        videoFormData.append('video', filmEditVideo.value);
 
-    const videoFormData = new FormData();
-    videoFormData.append('video', filmEditVideo.value);
-
-    await axios.post(
-        `/api/films/${filmToEdit.value.id}/upload-video/`,
-        videoFormData
-    );
+        await axios.post(
+            `/api/films/${filmToEdit.value.id}/upload-video/`,
+            videoFormData
+        );
+    }
+    
 
     if (filmEditImages.value.length) {
         for (const img of filmToEdit.value.images) {
